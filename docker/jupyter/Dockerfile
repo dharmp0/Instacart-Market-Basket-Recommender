@@ -2,4 +2,35 @@
 FROM quay.io/jupyter/pyspark-notebook:latest
 
 # TODO: pin this image tag once the current notebook environment is known to work.
+USER root
+
+# The Hadoop client and streaming JAR match the cluster's Hadoop 3.2.1 release.
+RUN apt-get update && apt-get install -y --no-install-recommends curl tar ca-certificates \
+    && curl -fL https://archive.apache.org/dist/hadoop/common/hadoop-3.2.1/hadoop-3.2.1.tar.gz \
+        -o /tmp/hadoop.tar.gz \
+    && mkdir -p /opt/hadoop \
+    && tar -xzf /tmp/hadoop.tar.gz --strip-components=1 -C /opt/hadoop \
+    && ln -sfn /opt/hadoop /opt/hadoop-3.2.1 \
+    && rm -f /tmp/hadoop.tar.gz
+
+# Install Java 8 for Hadoop client commands only. Spark continues to use the
+# Jupyter image's default Java because JAVA_HOME is set exclusively in hadoop-env.sh.
+RUN curl -fL "https://api.adoptium.net/v3/binary/latest/8/ga/linux/x64/jre/hotspot/normal/eclipse" \
+        -o /tmp/java8.tar.gz \
+    && mkdir -p /opt/java8 \
+    && tar -xzf /tmp/java8.tar.gz --strip-components=1 -C /opt/java8 \
+    && rm -f /tmp/java8.tar.gz
+
+ENV HADOOP_HOME=/opt/hadoop \
+    HADOOP_CONF_DIR=/opt/hadoop/etc/hadoop \
+    HADOOP_STREAMING_JAR=/opt/hadoop/share/hadoop/tools/lib/hadoop-streaming-3.2.1.jar
+ENV PATH=$HADOOP_HOME/bin:$HADOOP_HOME/sbin:$PATH
+
+COPY hadoop-conf/core-site.xml $HADOOP_CONF_DIR/core-site.xml
+COPY hadoop-conf/yarn-site.xml $HADOOP_CONF_DIR/yarn-site.xml
+COPY hadoop-conf/mapred-site.xml $HADOOP_CONF_DIR/mapred-site.xml
+RUN printf '\nexport JAVA_HOME=/opt/java8\n' >> $HADOOP_CONF_DIR/hadoop-env.sh
+
 RUN pip install --no-cache-dir pymongo matplotlib seaborn
+
+USER jovyan

@@ -136,6 +136,8 @@ services:
       - ./data:/home/jovyan/data
       - ./results:/home/jovyan/results
       - ./mapreduce:/home/jovyan/mapreduce
+      - ./src:/home/jovyan/work/src
+      - ./scripts:/home/jovyan/work/scripts
     networks:
       - cp422
 

@@ -65,6 +65,29 @@ docker exec -it namenode bash /scripts/smoke_test.sh
 
 The test writes and reads HDFS and submits a small Hadoop Streaming word-count job through YARN.
 
+## Shared Python modules
+
+The `src/` package contains modules shared by the notebook and future team implementations:
+
+- `config.py` detects Databricks, Docker HDFS, or local environments.
+- `spark_session.py` creates the standard SparkSession and checkpoint directory.
+- `schemas.py` provides explicit schemas and CSV loading.
+- `benchmarks.py` records three-run median benchmark timings.
+- `serving.py` provides MongoDB and in-memory recommendation stores.
+- `cleaning.py`, `apriori_local.py`, `fpgrowth.py`, `als_model.py`, and `streaming.py` contain signed TODO stubs for later phases.
+
+Environment detection checks `namenode:9000`, `resourcemanager:8088`, and `mongo:27017`. Databricks uses `dbfs:/FileStore/instacart`; Docker HDFS uses `/instacart`; local execution uses `./data`. The notebook and serving code check `HAS_HDFS`, `HAS_YARN`, and `HAS_MONGO` and use clean fallbacks instead of failing.
+
+## Package submission code
+
+Create the submission ZIP from the repository root:
+
+```bash
+bash scripts/package_submission.sh
+```
+
+The archive is named `CP422-Project-Code-GroupID.zip` and includes the notebook, source modules, MapReduce plan, scripts, Docker configuration, requirements, and README. It excludes data, Parquet results, and checkpoints.
+
 ## Phase ownership
 
 | Phase | Focus | Owner |
