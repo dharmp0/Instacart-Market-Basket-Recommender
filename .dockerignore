@@ -1,0 +1,5 @@
+# The jupyter image is built from the repo root only to COPY requirements.txt;
+# keep the 1 GB of data and generated outputs out of the build context.
+*
+!requirements.txt
+!docker/jupyter/

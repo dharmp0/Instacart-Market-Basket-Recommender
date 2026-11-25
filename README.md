@@ -2,109 +2,136 @@
 
 # CP422 Instacart Market Basket Recommender
 
-## Project summary
+CP422 Programming for Big Data (Fall 2026), Group 4, Theme 4: Collaborative E-Commerce Market Basket Recommender System.
 
-This starter repository provides a local Docker environment for building an Instacart market basket recommender using Hadoop, Hive, Spark, and MongoDB.
+Pipeline: Kaggle CSVs -> HDFS -> Hive / Spark SQL EDA -> Spark cleaning and baskets -> MapReduce Apriori on YARN and Spark FP-Growth (cross-checked) -> implicit ALS recommender -> MongoDB serving with a hybrid `recommend(user_id, cart)` -> checkout demo -> benchmarks and statistics.
 
-## Prerequisites
+Everything runs from one notebook: `notebooks/CP422_Instacart_Recommender.ipynb`.
 
-- Docker Desktop with at least 8 GB of RAM allocated.
-- Kaggle account access.
-- Git.
+## Quick start (grading: Jupyter only, about 5 minutes)
 
-## Dataset
-
-Download the [Instacart Market Basket Analysis dataset](https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis) from Kaggle. Unzip it and place these CSV files in `data/`:
-
-- `orders.csv`
-- `order_products__prior.csv`
-- `order_products__train.csv`
-- `products.csv`
-- `aisles.csv`
-- `departments.csv`
-
-Data files are intentionally ignored by Git. Never commit raw or processed datasets.
-
-## Quick start
+Requires Docker Desktop with at least 8 GB of RAM. No Kaggle download is needed: the 5% user sample ships in `data/sample/`.
 
 ```bash
-docker compose up -d --build
-docker compose --profile hive up -d
+docker compose up -d --build jupyter
 ```
 
-The core stack is started first. The Hive services are optional and enabled through the `hive` profile.
+Open http://localhost:8888/lab/tree/notebooks/CP422_Instacart_Recommender.ipynb?token=cp422 and run **Kernel > Restart Kernel and Run All Cells**.
 
-## Services
+When it runs alone, the notebook detects that HDFS, YARN and MongoDB are absent and falls back to local files, a local `mapper | sort | reducer` pipe and an in-memory store. The saved outputs in the notebook come from the full cluster run.
 
-| Service | Purpose | UI or connection |
-| --- | --- | --- |
-| Namenode | HDFS name service | http://localhost:9870 |
-| Resourcemanager | YARN applications | http://localhost:8088 |
-| Historyserver | MapReduce history | http://localhost:8188 |
-| Jupyter | Spark/PySpark notebook | http://localhost:8888 (token: `cp422`) |
-| HiveServer2 | SQL over Hive | `localhost:10000` |
-| MongoDB | Serving database | `mongodb://localhost:27017` |
-| Datanode 1 | HDFS block storage | Internal service |
-| Datanode 2 | HDFS block storage | Internal service |
+The first build downloads the Jupyter/Spark image and a Hadoop 3.2.1 client (about 3 GB in total).
 
-## Load data into HDFS
-
-Run the loader inside the Namenode container:
+## Full cluster
 
 ```bash
+docker compose up -d --build                         # HDFS (1 namenode, 2 datanodes), YARN, history server, MongoDB, Jupyter
+docker exec -it namenode bash /scripts/smoke_test.sh # HDFS write/read + Python streaming job on YARN, ends with SMOKE TEST PASSED
 docker exec -it namenode bash /scripts/load_to_hdfs.sh
 ```
 
-## Smoke test
+`load_to_hdfs.sh` uploads whatever is present: `data/<table>.csv` to `/instacart/raw/<table>/` and `data/sample/<table>.csv.gz` to `/instacart/sample/<table>/`. It then prints the `fsck` block report and the block size and replication of each file.
 
-Run the cluster smoke test inside the Namenode:
+For the full data, download the [Instacart Market Basket Analysis dataset](https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis) and put these six CSVs directly in `data/`: `orders.csv`, `order_products__prior.csv`, `order_products__train.csv`, `products.csv`, `aisles.csv`, `departments.csv`.
+
+| Service | Purpose | URL or connection |
+| --- | --- | --- |
+| namenode | HDFS metadata | http://localhost:9870 |
+| datanode1, datanode2 | HDFS blocks (replication 2) | internal |
+| resourcemanager | YARN scheduler | http://localhost:8088 |
+| nodemanager | YARN tasks (python3 for Hadoop Streaming) | internal |
+| historyserver | YARN timeline / job history | http://localhost:8188 |
+| jupyter | Notebook, PySpark 4.3, Hadoop client | http://localhost:8888 (token `cp422`), Spark UI http://localhost:4040 |
+| mongo | Serving database | `mongodb://localhost:27017` |
+
+## Sample vs full mode
+
+`RUN_MODE` picks the dataset and the presence of the namenode picks the storage (`src/config.py`):
+
+| RUN_MODE | HDFS reachable | Raw data read from |
+| --- | --- | --- |
+| `sample` (default) | no | `data/sample/<table>.csv.gz` |
+| `sample` | yes | `hdfs://namenode:9000/instacart/sample/<table>/` |
+| `full` | no | `data/<table>.csv` |
+| `full` | yes | `hdfs://namenode:9000/instacart/raw/<table>/` |
+
+The sample is 5% of users (sampled by `user_id`, so baskets stay whole). To run on the full data:
 
 ```bash
-docker exec -it namenode bash /scripts/smoke_test.sh
+RUN_MODE=full docker compose up -d jupyter          # bash
+$env:RUN_MODE="full"; docker compose up -d jupyter  # PowerShell
 ```
 
-The test writes and reads HDFS and submits a small Hadoop Streaming word-count job through YARN.
+## Without Docker
 
-## Shared Python modules
+Needs Python 3.11 to 3.14 and Java 17 or newer on the PATH.
 
-The `src/` package contains modules shared by the notebook and future team implementations:
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+jupyter lab notebooks/CP422_Instacart_Recommender.ipynb
+```
 
-- `config.py` detects Databricks, Docker HDFS, or local environments.
-- `spark_session.py` creates the standard SparkSession and checkpoint directory.
-- `schemas.py` provides explicit schemas and CSV loading.
-- `benchmarks.py` records three-run median benchmark timings.
-- `serving.py` provides MongoDB and in-memory recommendation stores.
-- `cleaning.py`, `apriori_local.py`, `fpgrowth.py`, `als_model.py`, and `streaming.py` contain signed TODO stubs for later phases.
+On Windows, local PySpark also needs `winutils.exe` to write files, so Docker is the recommended path there.
 
-Environment detection checks `namenode:9000`, `resourcemanager:8088`, and `mongo:27017`. Databricks uses `dbfs:/FileStore/instacart`; Docker HDFS uses `/instacart`; local execution uses `./data`. The notebook and serving code check `HAS_HDFS`, `HAS_YARN`, and `HAS_MONGO` and use clean fallbacks instead of failing.
+## Windows notes
 
-## Package submission code
+- Git Bash rewrites paths like `/scripts/x.sh` into `C:/Program Files/Git/scripts/x.sh`. Run the `docker exec` commands from PowerShell, or prefix them with `MSYS_NO_PATHCONV=1` in Git Bash.
+- `.gitattributes` forces LF line endings, because the scripts are mounted into Linux containers and CRLF breaks `bash` and the `python3` shebangs. If a script fails with `$'\r': command not found`, run `git rm --cached -r . && git reset --hard` (after committing your work) to re-checkout with LF.
 
-Create the submission ZIP from the repository root:
+## Repository layout
+
+```
+docker-compose.yml  hadoop.env  requirements.txt  README.md
+docker/nodemanager/  bde2020 nodemanager + python3 (Debian 9 archive sources)
+docker/jupyter/      pyspark-notebook + Hadoop 3.2.1 client (Java 8 only for Hadoop)
+scripts/             smoke_test.sh  load_to_hdfs.sh  package_submission.sh
+src/                 config  spark_session  schemas  cleaning  fpgrowth  apriori_local
+                     als_model  serving  segmentation  stats  benchmarks
+mapreduce/           Hadoop Streaming Apriori (Python 3.5 compatible)
+notebooks/           CP422_Instacart_Recommender.ipynb
+data/                raw CSVs (gitignored) and data/sample/*.csv.gz (committed)
+results/             saved CSV tables and figures
+```
+
+## Shared data contracts
+
+Parquet under `/instacart/curated/` and `/instacart/output/` on HDFS, or the same names under `data/` locally. Paths always come from `src.config.PATHS`.
+
+| Output | Schema | Producer | Consumers |
+| --- | --- | --- | --- |
+| baskets | order_id int, user_id int, items array<int> (prior orders, collect_set) | M3 | M3 FP-Growth |
+| transactions.txt | one order per line, product_ids separated by spaces | M3 | M2 MapReduce |
+| user_item | user_id int, product_id int, purchase_count int | M3 | M4 ALS, M5 segmentation |
+| rules | antecedent array<int>, consequent array<int>, support, confidence, lift | M3 (M2 for pairs) | M5 |
+| user_recs | user_id int, recs array<struct<product_id int, score float>> | M4 | M5 |
+
+## Team roles
+
+| Member | Role | Notebook sections |
+| --- | --- | --- |
+| M1 | Data platform and integration: Docker, HDFS, Hive / Spark SQL EDA and statistics, packaging | 1, 2, 3 |
+| M2 | MapReduce Apriori on YARN, rule significance statistics | 5 |
+| M3 | Spark processing, FP-Growth, benchmarks and benchmark statistics | 4, 6, 10 |
+| M4 | ALS recommender, ranking metrics, baselines, evaluation statistics | 7 |
+| M5 | MongoDB serving, hybrid recommender, checkout demo, K-Means segmentation | 8, 9 |
+
+## Git workflow
+
+One branch per member and phase (`phase-N-name`, for example `phase-2-alex`), pull requests into `main`, and a review by another member. Every member commits their own work. Never commit raw CSVs, Parquet, zips or checkpoints; only `data/sample/*.csv.gz` is tracked.
+
+## Packaging the code submission
 
 ```bash
 bash scripts/package_submission.sh
 ```
 
-The archive is named `CP422-Project-Code-GroupID.zip` and includes the notebook, source modules, MapReduce plan, scripts, Docker configuration, requirements, and README. It excludes data, Parquet results, and checkpoints.
-
-## Phase ownership
-
-| Phase | Focus | Owner |
-| --- | --- | --- |
-| M1 | HDFS ingestion and Hive exploration | Team members assigned at kickoff |
-| M2 | Hadoop MapReduce Apriori | Team members assigned at kickoff |
-| M3 | Spark processing, benchmarks, FP-Growth | Team members assigned at kickoff |
-| M4 | ALS recommender | Team members assigned at kickoff |
-| M5 | MongoDB serving and Structured Streaming | Team members assigned at kickoff |
-| All | Integration and conclusions | Entire team |
-
-## Git workflow
-
-Create one branch per member, named `phase-N-name`, for example `phase-2-alex`. Open pull requests into `main` and have another team member review each change. Never commit CSV, Parquet, ZIP, notebook checkpoint, or other generated data files.
+This writes `CP422-Project-Code-GroupID.zip`, containing the notebook, `src/`, `mapreduce/`, `scripts/`, the Docker files, requirements, README, the sample data and the small CSV and PNG files from `results/`.
 
 ## Troubleshooting
 
-- **Apple Silicon:** Docker Compose uses `platform: linux/amd64` for all BDE2020 services.
-- **Low memory:** Increase Docker Desktop memory to at least 8 GB and reduce simultaneous Spark work.
-- **Namenode safe mode:** Wait for datanodes to register, then run `hdfs dfsadmin -safemode leave` inside the Namenode if needed.
+- **Apple Silicon:** the bde2020 images are amd64 only and run under emulation (`platform: linux/amd64`), so expect slower start-up.
+- **Low memory:** give Docker Desktop 8 to 12 GB. The Spark driver uses 4 GB.
+- **Namenode in safe mode:** the scripts wait for it (`hdfs dfsadmin -safemode wait`). If it never leaves, check that both datanodes are up: `docker compose ps`.
+- **YARN job stuck in ACCEPTED:** open http://localhost:8088/cluster/nodes and check that the nodemanager is RUNNING, not UNHEALTHY.
+- **Port already in use:** stop other local Hadoop, Jupyter or MongoDB instances, or change the host port in `docker-compose.yml`.

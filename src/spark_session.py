@@ -2,29 +2,71 @@
 """SparkSession construction shared by notebook and scripts."""
 
 import os
+import re
 
 from pyspark.sql import SparkSession
 
+from src.config import PROJECT_ROOT, local_uri
 
-def get_spark(app_name):
-    """Build a SparkSession with project defaults and a safe checkpoint directory."""
-    builder = SparkSession.builder.appName(app_name)
-    builder = builder.config("spark.driver.memory", "4g")
-    builder = builder.config("spark.sql.adaptive.enabled", "true")
-    builder = builder.config("spark.sql.shuffle.partitions", "8")
+
+def _cores(master):
+    """Number of cores a local[N] / local[*] master uses."""
+    match = re.match(r"local\[(\d+|\*)\]", master)
+    if not match or match.group(1) == "*":
+        return os.cpu_count() or 2
+    return int(match.group(1))
+
+
+def get_spark(app_name="CP422 Instacart Recommender", master="local[*]",
+              driver_memory="4g", shuffle_partitions=None):
+    """Build (or reuse) the project SparkSession.
+
+    Spark always runs in local mode inside the notebook; HDFS is reached through
+    hdfs:// paths, so the same session works with or without the cluster.
+    Passing a different master (for example local[1] in the core-scaling benchmark)
+    stops the active session and starts a new one with that many cores.
+    """
+    active = SparkSession.getActiveSession()
+    if active is not None:
+        if active.sparkContext.master == master:
+            return active
+        active.stop()
+
+    cores = _cores(master)
+    # About 2x cores: the 200 default makes tiny tasks on a laptop, and AQE can
+    # still coalesce partitions further at runtime.
+    partitions = shuffle_partitions or max(4, 2 * cores)
+
+    builder = (SparkSession.builder
+               .appName(app_name)
+               .master(master)
+               # Only takes effect when this call launches the JVM (first session in a kernel).
+               .config("spark.driver.memory", driver_memory)
+               .config("spark.sql.adaptive.enabled", "true")
+               .config("spark.sql.adaptive.coalescePartitions.enabled", "true")
+               .config("spark.sql.shuffle.partitions", str(partitions))
+               .config("spark.sql.session.timeZone", "UTC")
+               # Explicit file:// locations so the Hive warehouse and Derby metastore land
+               # in the repo (gitignored) whatever the notebook's working directory is.
+               .config("spark.sql.warehouse.dir", local_uri(PROJECT_ROOT / "spark-warehouse"))
+               .config("spark.driver.extraJavaOptions",
+                       "-Dderby.system.home=" + str(PROJECT_ROOT / "metastore"))
+               .config("spark.ui.showConsoleProgress", "false"))
 
     try:
+        # Hive support gives HiveQL, EXTERNAL tables and partitioned tables without a
+        # separate Hive server (the metastore is embedded Derby).
         spark = builder.enableHiveSupport().getOrCreate()
-    except Exception:
-        fallback = (SparkSession.builder.appName(app_name)
-                    .config("spark.driver.memory", "4g")
-                    .config("spark.sql.adaptive.enabled", "true")
-                    .config("spark.sql.shuffle.partitions", "8"))
-        spark = fallback.getOrCreate()
+    except Exception as exc:
+        print("Hive support unavailable, using the in-memory catalog:", exc)
+        spark = builder.getOrCreate()
 
-    if os.environ.get("DATABRICKS_RUNTIME_VERSION"):
-        checkpoint_dir = "dbfs:/FileStore/instacart/checkpoints"
-    else:
-        checkpoint_dir = "/tmp/cp422/checkpoints"
-    spark.sparkContext.setCheckpointDir(checkpoint_dir)
+    spark.sparkContext.setLogLevel("WARN")
+    # ALS needs a checkpoint dir to truncate long lineage between iterations.
+    spark.sparkContext.setCheckpointDir(local_uri(PROJECT_ROOT / "checkpoints"))
     return spark
+
+
+def hive_enabled(spark):
+    """True when the session uses the Hive catalog (EXTERNAL/partitioned tables available)."""
+    return spark.conf.get("spark.sql.catalogImplementation", "in-memory") == "hive"
