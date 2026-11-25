@@ -39,8 +39,9 @@ ENV PYTHONPATH=/usr/local/spark/python:/usr/local/spark/python/lib/py4j-0.10.9.9
 # is only a name: the hadoop CLI and Spark both act as root, like the namenode scripts.
 ENV HADOOP_USER_NAME=root
 
-COPY docker/jupyter/hadoop-conf/core-site.xml docker/jupyter/hadoop-conf/yarn-site.xml \
-     docker/jupyter/hadoop-conf/mapred-site.xml /opt/hadoop/etc/hadoop/
+COPY docker/jupyter/hadoop-conf/core-site.xml docker/jupyter/hadoop-conf/hdfs-site.xml \
+     docker/jupyter/hadoop-conf/yarn-site.xml docker/jupyter/hadoop-conf/mapred-site.xml \
+     /opt/hadoop/etc/hadoop/
 RUN printf '\nexport JAVA_HOME=/opt/java8\n' >> /opt/hadoop/etc/hadoop/hadoop-env.sh \
     && fix-permissions /opt/hadoop
 

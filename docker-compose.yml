@@ -22,6 +22,8 @@ services:
       - ./data:/data
       - ./scripts:/scripts
       - ./mapreduce:/mapreduce
+      # HDFS evidence (fsck, stat, experiments) is written here so it lands in the repo.
+      - ./results:/results
       - hadoop_namenode:/hadoop/dfs/name
     networks:
       - cp422

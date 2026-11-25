@@ -30,7 +30,16 @@ docker exec -it namenode bash /scripts/smoke_test.sh # HDFS write/read + Python 
 docker exec -it namenode bash /scripts/load_to_hdfs.sh
 ```
 
-`load_to_hdfs.sh` uploads whatever is present: `data/<table>.csv` to `/instacart/raw/<table>/` and `data/sample/<table>.csv.gz` to `/instacart/sample/<table>/`. It then prints the `fsck` block report and the block size and replication of each file.
+`load_to_hdfs.sh` uploads whatever is present: `data/<table>.csv` to `/instacart/raw/<table>/` and `data/sample/<table>.csv.gz` to `/instacart/sample/<table>/`. It then prints the `fsck` block report and the block size and replication of each file, and saves both to `results/hdfs/`.
+
+HDFS evidence and scaled copies (M1 Phase 2, needs the full data in HDFS):
+
+```bash
+docker exec -it namenode bash /scripts/hdfs_experiments.sh             # row counts, 128 vs 64 MB blocks, replication (~10 min; RUNS=1 for a quick pass)
+docker exec jupyter python scripts/make_scaled.py --mode full --factors 3 5   # /instacart/scaled/full_x3 and full_x5
+```
+
+Both save their results to `results/` (`results/hdfs/*.csv`, `results/scaled_counts_full.csv`), which notebook section 2 displays. In Spark, read a scaled table with `src.scaling.load_scaled(spark, 3, "order_products__prior")`.
 
 For the full data, download the [Instacart Market Basket Analysis dataset](https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis) and put these six CSVs directly in `data/`: `orders.csv`, `order_products__prior.csv`, `order_products__train.csv`, `products.csv`, `aisles.csv`, `departments.csv`.
 
@@ -102,9 +111,10 @@ On Windows, local PySpark also needs `winutils.exe` to write files, so Docker is
 docker-compose.yml  hadoop.env  requirements.txt  README.md
 docker/nodemanager/  bde2020 nodemanager + python3 (Debian 9 archive sources)
 docker/jupyter/      pyspark-notebook + Hadoop 3.2.1 client (Java 8 only for Hadoop)
-scripts/             smoke_test.sh  load_to_hdfs.sh  make_sample.py  package_submission.sh
+scripts/             smoke_test.sh  load_to_hdfs.sh  make_sample.py  hdfs_experiments.sh
+                     make_scaled.py  package_submission.sh
 src/                 config  spark_session  schemas  cleaning  fpgrowth  apriori_local
-                     als_model  serving  segmentation  stats  benchmarks
+                     als_model  serving  segmentation  stats  benchmarks  scaling
 mapreduce/           Hadoop Streaming Apriori (Python 3.5 compatible)
 notebooks/           CP422_Instacart_Recommender.ipynb
 data/                raw CSVs (gitignored) and data/sample/*.csv.gz (committed)
@@ -150,5 +160,6 @@ This writes `CP422-Project-Code-GroupID.zip`, containing the notebook, `src/`, `
 - **Apple Silicon:** the bde2020 images are amd64 only and run under emulation (`platform: linux/amd64`), so expect slower start-up.
 - **Low memory:** give Docker Desktop 8 to 12 GB. The Spark driver uses 4 GB.
 - **Namenode in safe mode:** the scripts wait for it (`hdfs dfsadmin -safemode wait`). If it never leaves, check that both datanodes are up: `docker compose ps`.
+- **Namenode recreated (for example after `docker compose up -d --build namenode`):** it gets a new IP, and the datanodes keep retrying the old one, so HDFS stays in safe mode with 0 live datanodes. Fix: `docker compose restart datanode1 datanode2`.
 - **YARN job stuck in ACCEPTED:** open http://localhost:8088/cluster/nodes and check that the nodemanager is RUNNING, not UNHEALTHY.
 - **Port already in use:** stop other local Hadoop, Jupyter or MongoDB instances, or change the host port in `docker-compose.yml`.

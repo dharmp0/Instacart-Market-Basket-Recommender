@@ -58,6 +58,10 @@ def get_spark(app_name="CP422 Instacart Recommender", master="local[*]",
         # because every local path in config (warehouse, checkpoints, sample files)
         # carries an explicit file:// scheme. Without the cluster Spark stays on file:///.
         builder = builder.config("spark.hadoop.fs.defaultFS", HDFS_URI)
+        # The client, not the namenode, picks a file's replication. Spark has no
+        # hdfs-site.xml here, so it would ask for Hadoop's default of 3, which two
+        # datanodes can never satisfy (every output would be under-replicated).
+        builder = builder.config("spark.hadoop.dfs.replication", "2")
 
     try:
         # Hive support gives HiveQL, EXTERNAL tables and partitioned tables without a

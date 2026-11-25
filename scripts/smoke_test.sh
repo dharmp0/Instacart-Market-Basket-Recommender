@@ -4,7 +4,8 @@
 # Run inside the namenode:  docker exec -it namenode bash /scripts/smoke_test.sh
 set -euo pipefail
 
-TEST_DIR=/instacart/smoke
+# Scratch space outside /instacart, so the project layout only holds real data.
+TEST_DIR=/tmp/cp422/smoke
 TEST_INPUT=$TEST_DIR/input.txt
 TEST_OUTPUT=$TEST_DIR/output
 

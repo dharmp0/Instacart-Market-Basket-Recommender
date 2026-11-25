@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Replication is chosen by the writing client. Without this file the hadoop CLI in the
+     jupyter image would use the default of 3, which the 2-datanode cluster cannot satisfy. -->
+<configuration>
+  <property>
+    <name>dfs.replication</name>
+    <value>2</value>
+  </property>
+</configuration>
