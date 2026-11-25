@@ -6,7 +6,7 @@ import re
 
 from pyspark.sql import SparkSession
 
-from src.config import PROJECT_ROOT, local_uri
+from src.config import HAS_HDFS, HDFS_URI, PROJECT_ROOT, local_uri
 
 
 def _cores(master):
@@ -52,6 +52,12 @@ def get_spark(app_name="CP422 Instacart Recommender", master="local[*]",
                .config("spark.driver.extraJavaOptions",
                        "-Dderby.system.home=" + str(PROJECT_ROOT / "metastore"))
                .config("spark.ui.showConsoleProgress", "false"))
+
+    if HAS_HDFS:
+        # Bare paths like "/instacart/raw/orders" then resolve to HDFS. This is safe
+        # because every local path in config (warehouse, checkpoints, sample files)
+        # carries an explicit file:// scheme. Without the cluster Spark stays on file:///.
+        builder = builder.config("spark.hadoop.fs.defaultFS", HDFS_URI)
 
     try:
         # Hive support gives HiveQL, EXTERNAL tables and partitioned tables without a

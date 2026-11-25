@@ -44,6 +44,17 @@ For the full data, download the [Instacart Market Basket Analysis dataset](https
 | jupyter | Notebook, PySpark 4.3, Hadoop client | http://localhost:8888 (token `cp422`), Spark UI http://localhost:4040 |
 | mongo | Serving database | `mongodb://localhost:27017` |
 
+### Verify your setup
+
+After `docker compose up -d --build`, every member should be able to tick all of these:
+
+1. http://localhost:9870 shows **Live Nodes: 2** (Datanodes tab).
+2. http://localhost:8088/cluster/nodes shows **1 node RUNNING**.
+3. http://localhost:8888 opens Jupyter (token `cp422`), and `docker exec mongo mongosh --quiet --eval "db.runCommand({ping:1})"` prints `{ ok: 1 }`.
+4. `docker exec namenode hdfs dfs -ls /` lists `/instacart` (after `load_to_hdfs.sh`).
+5. `docker exec -it namenode bash /scripts/smoke_test.sh` ends with `SMOKE TEST PASSED`.
+6. In the notebook, Run All: section 1 prints `HDFS : True | YARN: True | MongoDB: True`, an `HDFS round trip: 1000 rows` line, and `orders: 168,209 rows from hdfs://namenode:9000/instacart/sample/orders`.
+
 ## Sample vs full mode
 
 `RUN_MODE` picks the dataset and the presence of the namenode picks the storage (`src/config.py`):
@@ -55,7 +66,13 @@ For the full data, download the [Instacart Market Basket Analysis dataset](https
 | `full` | no | `data/<table>.csv` |
 | `full` | yes | `hdfs://namenode:9000/instacart/raw/<table>/` |
 
-The sample is 5% of users (sampled by `user_id`, so baskets stay whole). To run on the full data:
+The sample is 5% of users (10,310 of 206,209, seed 42), sampled by `user_id` so every basket and every user's order history stays whole. Its basket size, reorder rate and orders per user are within 2% of the full data (`results/sample_profile.csv`). It is committed, so nobody needs to rebuild it; to regenerate it from the full CSVs (byte-identical output for the same seed):
+
+```bash
+docker exec jupyter python scripts/make_sample.py   # options: --fraction 0.05 --seed 42
+```
+
+To run on the full data:
 
 ```bash
 RUN_MODE=full docker compose up -d jupyter          # bash
@@ -85,7 +102,7 @@ On Windows, local PySpark also needs `winutils.exe` to write files, so Docker is
 docker-compose.yml  hadoop.env  requirements.txt  README.md
 docker/nodemanager/  bde2020 nodemanager + python3 (Debian 9 archive sources)
 docker/jupyter/      pyspark-notebook + Hadoop 3.2.1 client (Java 8 only for Hadoop)
-scripts/             smoke_test.sh  load_to_hdfs.sh  package_submission.sh
+scripts/             smoke_test.sh  load_to_hdfs.sh  make_sample.py  package_submission.sh
 src/                 config  spark_session  schemas  cleaning  fpgrowth  apriori_local
                      als_model  serving  segmentation  stats  benchmarks
 mapreduce/           Hadoop Streaming Apriori (Python 3.5 compatible)
