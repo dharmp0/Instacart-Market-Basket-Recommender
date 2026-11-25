@@ -1,0 +1,11 @@
+# Scripts, configs and code are bind-mounted into Linux containers, so they must
+# keep LF endings even on Windows checkouts (CRLF breaks bash and python3 shebangs).
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.gz binary
+*.zip binary
+*.png binary
+*.jpg binary
+*.pdf binary
+*.parquet binary
