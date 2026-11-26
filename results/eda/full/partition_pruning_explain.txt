@@ -1,0 +1,44 @@
+SELECT sum(reordered) AS reorders, count(*) AS lines FROM instacart.order_products_by_dow WHERE order_dow = 0
+
+== Physical Plan ==
+AdaptiveSparkPlan (6)
++- HashAggregate (5)
+   +- Exchange (4)
+      +- HashAggregate (3)
+         +- Project (2)
+            +- Scan parquet spark_catalog.instacart.order_products_by_dow (1)
+
+
+(1) Scan parquet spark_catalog.instacart.order_products_by_dow
+Output [2]: [reordered#235, order_dow#240]
+Batched: true
+Location: InMemoryFileIndex [hdfs://namenode:9000/instacart/curated/full/order_products_by_dow/order_dow=0]
+PartitionFilters: [isnotnull(order_dow#240), (order_dow#240 = 0)]
+ReadSchema: struct<reordered:int>
+
+(2) Project
+Output [1]: [reordered#235]
+Input [2]: [reordered#235, order_dow#240]
+
+(3) HashAggregate
+Input [1]: [reordered#235]
+Keys: []
+Functions [2]: [partial_sum(reordered#235), partial_count(1)]
+Aggregate Attributes [2]: [sum#243L, count#244L]
+Results [2]: [sum#245L, count#246L]
+
+(4) Exchange
+Input [2]: [sum#245L, count#246L]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=675]
+
+(5) HashAggregate
+Input [2]: [sum#245L, count#246L]
+Keys: []
+Functions [2]: [sum(reordered#235), count(1)]
+Aggregate Attributes [2]: [sum(reordered#235)#241L, count(1)#227L]
+Results [2]: [sum(reordered#235)#241L AS reorders#221L, count(1)#227L AS lines#222L]
+
+(6) AdaptiveSparkPlan
+Output [2]: [reorders#221L, lines#222L]
+Arguments: isFinalPlan=false
+

@@ -99,8 +99,10 @@ else:
 PATHS = Paths(
     base=BASE,
     raw=RAW,
-    curated=BASE + "/curated",
-    output=BASE + "/output",
+    # Derived data is kept per RUN_MODE (/instacart/curated/full, /instacart/curated/sample)
+    # so the default sample run can never overwrite the full-data outputs the report uses.
+    curated="{}/curated/{}".format(BASE, RUN_MODE),
+    output="{}/output/{}".format(BASE, RUN_MODE),
     scaled=BASE + "/scaled",
     data=str(DATA_DIR),
     sample=str(SAMPLE_DIR),
@@ -120,6 +122,15 @@ def raw_table_path(name):
         return "{}/{}".format(PATHS.raw, name)
     suffix = ".csv" if RUN_MODE == "full" else ".csv.gz"
     return "{}/{}{}".format(PATHS.raw, name, suffix)
+
+
+def scaled_table_path(factor, name, mode=None):
+    """Spark path of one table in a scaled copy, e.g. /instacart/scaled/full_x3/orders.
+
+    The mode is part of the folder name because sample- and full-based copies would
+    otherwise overwrite each other under the same /instacart/scaled root.
+    """
+    return "{}/{}_x{}/{}".format(PATHS.scaled, mode or RUN_MODE, factor, name)
 
 
 def describe():

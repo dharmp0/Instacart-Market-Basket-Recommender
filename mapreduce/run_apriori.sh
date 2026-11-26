@@ -1,11 +1,14 @@
 #!/bin/bash
 # Two-stage Hadoop Streaming Apriori on YARN (M2).
 # Run inside the namenode:  docker exec -it namenode bash /mapreduce/run_apriori.sh <min_support_count>
+# Full data:                docker exec -it -e RUN_MODE=full namenode bash /mapreduce/run_apriori.sh <min_support_count>
 set -euo pipefail
 
 MIN_SUPPORT_COUNT=${1:-100}
-INPUT=/instacart/curated/transactions.txt
-OUT=/instacart/output/apriori
+# Same per-mode folders as src/config.py PATHS: RUN_MODE=sample (default) or full.
+RUN_MODE=${RUN_MODE:-sample}
+INPUT=/instacart/curated/$RUN_MODE/transactions.txt
+OUT=/instacart/output/$RUN_MODE/apriori
 STREAMING_JAR=$(ls "$HADOOP_HOME"/share/hadoop/tools/lib/hadoop-streaming-*.jar | head -n 1)
 HERE=$(cd "$(dirname "$0")" && pwd)
 

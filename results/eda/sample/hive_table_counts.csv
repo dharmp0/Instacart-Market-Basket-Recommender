@@ -1,0 +1,7 @@
+table,raw_table_rows,view_rows,dataframe_rows,header_rows_in_raw,view_equals_dataframe
+orders,168210,168209,168209,1,True
+order_products__prior,1592784,1592783,1592783,1,True
+order_products__train,70665,70664,70664,1,True
+products,49689,49688,49688,1,True
+aisles,135,134,134,1,True
+departments,22,21,21,1,True

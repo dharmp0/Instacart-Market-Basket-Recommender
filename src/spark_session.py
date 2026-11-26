@@ -33,6 +33,10 @@ def get_spark(app_name="CP422 Instacart Recommender", master="local[*]",
         active.stop()
 
     cores = _cores(master)
+    # One metastore per storage. Tables created with the cluster up keep hdfs:// locations,
+    # and a metastore shared with local runs would fail to drop or recreate them once the
+    # namenode is gone (UnknownHostException: namenode). Both are rebuilt by section 3.
+    metastore = PROJECT_ROOT / "metastore" / ("hdfs" if HAS_HDFS else "local")
     # About 2x cores: the 200 default makes tiny tasks on a laptop, and AQE can
     # still coalesce partitions further at runtime.
     partitions = shuffle_partitions or max(4, 2 * cores)
@@ -50,7 +54,7 @@ def get_spark(app_name="CP422 Instacart Recommender", master="local[*]",
                # in the repo (gitignored) whatever the notebook's working directory is.
                .config("spark.sql.warehouse.dir", local_uri(PROJECT_ROOT / "spark-warehouse"))
                .config("spark.driver.extraJavaOptions",
-                       "-Dderby.system.home=" + str(PROJECT_ROOT / "metastore"))
+                       "-Dderby.system.home=" + str(metastore))
                .config("spark.ui.showConsoleProgress", "false"))
 
     if HAS_HDFS:
@@ -58,6 +62,10 @@ def get_spark(app_name="CP422 Instacart Recommender", master="local[*]",
         # because every local path in config (warehouse, checkpoints, sample files)
         # carries an explicit file:// scheme. Without the cluster Spark stays on file:///.
         builder = builder.config("spark.hadoop.fs.defaultFS", HDFS_URI)
+        # The client, not the namenode, picks a file's replication. Spark has no
+        # hdfs-site.xml here, so it would ask for Hadoop's default of 3, which two
+        # datanodes can never satisfy (every output would be under-replicated).
+        builder = builder.config("spark.hadoop.dfs.replication", "2")
 
     try:
         # Hive support gives HiveQL, EXTERNAL tables and partitioned tables without a

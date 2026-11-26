@@ -1,0 +1,148 @@
+order_dow,department,lines
+0,beverages,21667
+0,pets,932
+0,canned goods,11336
+0,personal care,3876
+0,international,2711
+0,dairy eggs,50013
+0,deli,10401
+0,meat seafood,7682
+0,dry goods pasta,9082
+0,alcohol,869
+0,bakery,11120
+0,snacks,23617
+0,bulk,348
+0,produce,97384
+0,babies,4287
+0,household,5960
+0,breakfast,6295
+0,pantry,17177
+0,frozen,21325
+0,other,298
+0,missing,647
+1,personal care,3442
+1,canned goods,8991
+1,international,2273
+1,other,267
+1,bulk,281
+1,produce,84106
+1,pets,888
+1,missing,520
+1,pantry,14701
+1,deli,9063
+1,alcohol,888
+1,beverages,24242
+1,frozen,17573
+1,meat seafood,5982
+1,dairy eggs,47134
+1,household,5967
+1,bakery,9882
+1,snacks,24733
+1,dry goods pasta,7372
+1,breakfast,6114
+1,babies,3563
+6,bakery,8178
+6,missing,480
+6,dry goods pasta,6204
+6,personal care,3136
+6,canned goods,7863
+6,household,4783
+6,beverages,17153
+6,alcohol,950
+6,bulk,227
+6,snacks,17205
+6,international,1901
+6,babies,2455
+6,dairy eggs,36334
+6,pets,742
+6,frozen,16426
+6,produce,67790
+6,pantry,13458
+6,meat seafood,5632
+6,deli,7299
+6,breakfast,4453
+6,other,248
+2,deli,6584
+2,snacks,18282
+2,international,1751
+2,pantry,11788
+2,alcohol,944
+2,beverages,18053
+2,pets,650
+2,babies,2826
+2,frozen,13828
+2,produce,58955
+2,canned goods,6480
+2,bulk,239
+2,household,4684
+2,missing,416
+2,meat seafood,4422
+2,dry goods pasta,5467
+2,bakery,7271
+2,other,215
+2,personal care,2886
+2,dairy eggs,34287
+2,breakfast,4367
+5,snacks,18581
+5,pets,759
+5,bakery,7746
+5,canned goods,6571
+5,meat seafood,4504
+5,produce,58826
+5,breakfast,4588
+5,bulk,246
+5,international,1692
+5,personal care,2769
+5,other,284
+5,dairy eggs,35023
+5,deli,6663
+5,babies,2467
+5,pantry,12430
+5,dry goods pasta,5352
+5,household,4838
+5,beverages,18265
+5,missing,463
+5,alcohol,1160
+5,frozen,14554
+3,alcohol,1044
+3,pets,749
+3,other,213
+3,household,4608
+3,frozen,12821
+3,meat seafood,3863
+3,dairy eggs,31274
+3,pantry,11231
+3,deli,5824
+3,canned goods,5917
+3,missing,390
+3,dry goods pasta,4992
+3,personal care,2650
+3,produce,53454
+3,breakfast,4042
+3,beverages,16733
+3,snacks,16369
+3,bakery,6751
+3,international,1573
+3,babies,2469
+3,bulk,224
+4,other,213
+4,bakery,6791
+4,frozen,12594
+4,deli,5737
+4,missing,374
+4,pets,668
+4,bulk,201
+4,babies,2560
+4,canned goods,5811
+4,international,1551
+4,beverages,16545
+4,household,4449
+4,dairy eggs,31168
+4,produce,52459
+4,personal care,2650
+4,snacks,16644
+4,pantry,11120
+4,meat seafood,3936
+4,alcohol,1087
+4,breakfast,4024
+4,dry goods pasta,4908

@@ -1,0 +1,6 @@
+step,target_replication,avg_block_replication,under_replicated_blocks,disk_consumed_bytes,seconds
+initial,2,2.0,0,1155101412,0
+setrep 1 (half the disk),1,1.0,0,577550706,12.54
+setrep 2 (re-replicate),2,2.0,0,1155101412,22.27
+setrep 3 (only 2 datanodes),3,2.0,9,1732652118,0
+back to 2,2,2.0,0,1155101412,0

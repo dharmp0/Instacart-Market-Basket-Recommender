@@ -1,0 +1,11 @@
+experiment,setting,run,seconds,rows,timestamp
+partition_pruning,order_dow = 0,1,0.288,1,2026-11-26T01:04:10.472722+00:00
+partition_pruning,order_dow = 0,2,0.2906,1,2026-11-26T01:04:10.763362+00:00
+partition_pruning,order_dow = 0,3,0.3139,1,2026-11-26T01:04:11.077262+00:00
+partition_pruning,order_dow = 0,4,0.2186,1,2026-11-26T01:04:11.295907+00:00
+partition_pruning,order_dow = 0,5,0.1772,1,2026-11-26T01:04:11.473113+00:00
+partition_pruning,all days,1,0.2588,1,2026-11-26T01:04:12.069062+00:00
+partition_pruning,all days,2,0.2903,1,2026-11-26T01:04:12.359342+00:00
+partition_pruning,all days,3,0.3458,1,2026-11-26T01:04:12.705187+00:00
+partition_pruning,all days,4,0.2468,1,2026-11-26T01:04:12.952127+00:00
+partition_pruning,all days,5,0.3383,1,2026-11-26T01:04:13.290410+00:00

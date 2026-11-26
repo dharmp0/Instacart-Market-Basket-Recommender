@@ -24,16 +24,28 @@ upload() {
     echo "Uploading $1/$table$2 -> $3/$table/"
     hdfs dfs -put -f "$1/$table$2" "$3/$table/$table$2"
   done
+  # The evidence is also saved to results/hdfs/ (mounted at /results) for the report.
+  local name
+  name=$(basename "$3")
   echo "== fsck $3: blocks, replicas and datanode locations"
-  hdfs fsck "$3" -files -blocks -locations
-  echo "== Block size (bytes) and replication per file"
+  hdfs fsck "$3" -files -blocks -locations 2>/dev/null | tee "$EVIDENCE/fsck_$name.txt"
+  echo "== Block size (bytes), replication and size per file"
+  echo "table,block_size_bytes,replication,size_bytes" > "$EVIDENCE/stat_$name.csv"
   for table in $TABLES; do
-    echo "$table: $(hdfs dfs -stat "%o %r" "$3/$table/$table$2")"
+    stat=$(hdfs dfs -stat "%o %r %b" "$3/$table/$table$2")
+    echo "$table: $stat"
+    echo "$table,${stat// /,}" >> "$EVIDENCE/stat_$name.csv"
   done
 }
 
+EVIDENCE=/results/hdfs
+mkdir -p "$EVIDENCE"
+
 hdfs dfsadmin -safemode wait
-hdfs dfs -mkdir -p /instacart/curated /instacart/output /instacart/scaled
+# Derived data is kept per RUN_MODE (see src/config.py PATHS), so sample runs never
+# overwrite full-data outputs.
+hdfs dfs -mkdir -p /instacart/curated/sample /instacart/curated/full \
+                   /instacart/output/sample /instacart/output/full /instacart/scaled
 
 LOADED=0
 if have_all /data .csv; then

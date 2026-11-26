@@ -1,0 +1,63 @@
+FSCK started by root (auth:SIMPLE) from /172.18.0.2 for path /instacart/sample at Wed Nov 25 17:46:20 UTC 2026
+/instacart/sample <dir>
+/instacart/sample/aisles <dir>
+/instacart/sample/aisles/aisles.csv.gz 1338 bytes, replicated: replication=2, 1 block(s):  OK
+0. BP-481764090-172.18.0.9-1795496419273:blk_1073741928_1104 len=1338 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.4:9866,DS-84398080-8428-4d08-b44e-7ca98a9cbc26,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-fa875ca5-1f77-4d08-a556-e053c6575ff9,DISK]]
+
+/instacart/sample/departments <dir>
+/instacart/sample/departments/departments.csv.gz 211 bytes, replicated: replication=2, 1 block(s):  OK
+0. BP-481764090-172.18.0.9-1795496419273:blk_1073741929_1105 len=211 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.5:9866,DS-fa875ca5-1f77-4d08-a556-e053c6575ff9,DISK], DatanodeInfoWithStorage[172.18.0.4:9866,DS-84398080-8428-4d08-b44e-7ca98a9cbc26,DISK]]
+
+/instacart/sample/order_products__prior <dir>
+/instacart/sample/order_products__prior/order_products__prior.csv.gz 8282349 bytes, replicated: replication=2, 1 block(s):  OK
+0. BP-481764090-172.18.0.9-1795496419273:blk_1073741925_1101 len=8282349 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.4:9866,DS-84398080-8428-4d08-b44e-7ca98a9cbc26,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-fa875ca5-1f77-4d08-a556-e053c6575ff9,DISK]]
+
+/instacart/sample/order_products__train <dir>
+/instacart/sample/order_products__train/order_products__train.csv.gz 375452 bytes, replicated: replication=2, 1 block(s):  OK
+0. BP-481764090-172.18.0.9-1795496419273:blk_1073741926_1102 len=375452 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.4:9866,DS-84398080-8428-4d08-b44e-7ca98a9cbc26,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-fa875ca5-1f77-4d08-a556-e053c6575ff9,DISK]]
+
+/instacart/sample/orders <dir>
+/instacart/sample/orders/orders.csv.gz 1592131 bytes, replicated: replication=2, 1 block(s):  OK
+0. BP-481764090-172.18.0.9-1795496419273:blk_1073741924_1100 len=1592131 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.5:9866,DS-fa875ca5-1f77-4d08-a556-e053c6575ff9,DISK], DatanodeInfoWithStorage[172.18.0.4:9866,DS-84398080-8428-4d08-b44e-7ca98a9cbc26,DISK]]
+
+/instacart/sample/products <dir>
+/instacart/sample/products/products.csv.gz 812794 bytes, replicated: replication=2, 1 block(s):  OK
+0. BP-481764090-172.18.0.9-1795496419273:blk_1073741927_1103 len=812794 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.4:9866,DS-84398080-8428-4d08-b44e-7ca98a9cbc26,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-fa875ca5-1f77-4d08-a556-e053c6575ff9,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	2
+ Number of racks:		1
+ Total dirs:			7
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	11064275 B
+ Total files:	6
+ Total blocks (validated):	6 (avg. block size 1844045 B)
+ Minimally replicated blocks:	6 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	2
+ Average block replication:	2.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+FSCK ended at Wed Nov 25 17:46:20 UTC 2026 in 2 milliseconds
+
+
+The filesystem under path '/instacart/sample' is HEALTHY

@@ -1,0 +1,67 @@
+FSCK started by root (auth:SIMPLE) from /172.18.0.2 for path /instacart/raw at Wed Nov 25 17:45:41 UTC 2026
+/instacart/raw <dir>
+/instacart/raw/aisles <dir>
+/instacart/raw/aisles/aisles.csv 2603 bytes, replicated: replication=2, 1 block(s):  OK
+0. BP-481764090-172.18.0.9-1795496419273:blk_1073741922_1098 len=2603 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.4:9866,DS-84398080-8428-4d08-b44e-7ca98a9cbc26,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-fa875ca5-1f77-4d08-a556-e053c6575ff9,DISK]]
+
+/instacart/raw/departments <dir>
+/instacart/raw/departments/departments.csv 270 bytes, replicated: replication=2, 1 block(s):  OK
+0. BP-481764090-172.18.0.9-1795496419273:blk_1073741923_1099 len=270 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.4:9866,DS-84398080-8428-4d08-b44e-7ca98a9cbc26,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-fa875ca5-1f77-4d08-a556-e053c6575ff9,DISK]]
+
+/instacart/raw/order_products__prior <dir>
+/instacart/raw/order_products__prior/order_products__prior.csv 577550706 bytes, replicated: replication=2, 5 block(s):  OK
+0. BP-481764090-172.18.0.9-1795496419273:blk_1073741915_1091 len=134217728 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.5:9866,DS-fa875ca5-1f77-4d08-a556-e053c6575ff9,DISK], DatanodeInfoWithStorage[172.18.0.4:9866,DS-84398080-8428-4d08-b44e-7ca98a9cbc26,DISK]]
+1. BP-481764090-172.18.0.9-1795496419273:blk_1073741916_1092 len=134217728 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.5:9866,DS-fa875ca5-1f77-4d08-a556-e053c6575ff9,DISK], DatanodeInfoWithStorage[172.18.0.4:9866,DS-84398080-8428-4d08-b44e-7ca98a9cbc26,DISK]]
+2. BP-481764090-172.18.0.9-1795496419273:blk_1073741917_1093 len=134217728 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.5:9866,DS-fa875ca5-1f77-4d08-a556-e053c6575ff9,DISK], DatanodeInfoWithStorage[172.18.0.4:9866,DS-84398080-8428-4d08-b44e-7ca98a9cbc26,DISK]]
+3. BP-481764090-172.18.0.9-1795496419273:blk_1073741918_1094 len=134217728 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.4:9866,DS-84398080-8428-4d08-b44e-7ca98a9cbc26,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-fa875ca5-1f77-4d08-a556-e053c6575ff9,DISK]]
+4. BP-481764090-172.18.0.9-1795496419273:blk_1073741919_1095 len=40679794 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.4:9866,DS-84398080-8428-4d08-b44e-7ca98a9cbc26,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-fa875ca5-1f77-4d08-a556-e053c6575ff9,DISK]]
+
+/instacart/raw/order_products__train <dir>
+/instacart/raw/order_products__train/order_products__train.csv 24680147 bytes, replicated: replication=2, 1 block(s):  OK
+0. BP-481764090-172.18.0.9-1795496419273:blk_1073741920_1096 len=24680147 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.4:9866,DS-84398080-8428-4d08-b44e-7ca98a9cbc26,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-fa875ca5-1f77-4d08-a556-e053c6575ff9,DISK]]
+
+/instacart/raw/orders <dir>
+/instacart/raw/orders/orders.csv 108968645 bytes, replicated: replication=2, 1 block(s):  OK
+0. BP-481764090-172.18.0.9-1795496419273:blk_1073741914_1090 len=108968645 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.4:9866,DS-84398080-8428-4d08-b44e-7ca98a9cbc26,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-fa875ca5-1f77-4d08-a556-e053c6575ff9,DISK]]
+
+/instacart/raw/products <dir>
+/instacart/raw/products/products.csv 2166953 bytes, replicated: replication=2, 1 block(s):  OK
+0. BP-481764090-172.18.0.9-1795496419273:blk_1073741921_1097 len=2166953 Live_repl=2  [DatanodeInfoWithStorage[172.18.0.4:9866,DS-84398080-8428-4d08-b44e-7ca98a9cbc26,DISK], DatanodeInfoWithStorage[172.18.0.5:9866,DS-fa875ca5-1f77-4d08-a556-e053c6575ff9,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	2
+ Number of racks:		1
+ Total dirs:			7
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	713369324 B
+ Total files:	6
+ Total blocks (validated):	10 (avg. block size 71336932 B)
+ Minimally replicated blocks:	10 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	2
+ Average block replication:	2.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+FSCK ended at Wed Nov 25 17:45:41 UTC 2026 in 5 milliseconds
+
+
+The filesystem under path '/instacart/raw' is HEALTHY

@@ -24,7 +24,9 @@ INCLUDE = [
     "scripts/*",
     "docker/**/*",
     "data/.gitkeep", "data/sample/*.csv.gz",
-    "results/.gitkeep", "results/*.csv", "results/*.png",
+    # ** also matches results/ itself, so this covers results/hdfs/, results/eda/<mode>/, ...
+    # The notebook reads these saved tables when it runs without the cluster.
+    "results/.gitkeep", "results/**/*.csv", "results/**/*.png", "results/**/*.txt",
 ]
 # Never ship the private handover notes or local junk.
 EXCLUDE_PARTS = {"__pycache__", ".ipynb_checkpoints"}

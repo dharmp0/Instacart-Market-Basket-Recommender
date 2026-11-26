@@ -1,0 +1,66 @@
+packageJobJar: [/tmp/hadoop-unjar2975260349156242624/] [] /tmp/streamjob9214908255090977108.jar tmpDir=null
+2026-11-25 18:17:44,088 INFO client.RMProxy: Connecting to ResourceManager at resourcemanager/172.18.0.6:8032
+2026-11-25 18:17:44,526 INFO client.AHSProxy: Connecting to Application History server at historyserver/172.18.0.8:10200
+2026-11-25 18:17:44,575 INFO client.RMProxy: Connecting to ResourceManager at resourcemanager/172.18.0.6:8032
+2026-11-25 18:17:44,579 INFO client.AHSProxy: Connecting to Application History server at historyserver/172.18.0.8:10200
+2026-11-25 18:17:44,954 INFO mapreduce.JobResourceUploader: Disabling Erasure Coding for path: /tmp/hadoop-yarn/staging/root/.staging/job_1795629389731_0006
+2026-11-25 18:17:45,086 INFO sasl.SaslDataTransferClient: SASL encryption trust check: localHostTrusted = false, remoteHostTrusted = false
+2026-11-25 18:17:45,231 INFO mapred.FileInputFormat: Total input files to process : 1
+2026-11-25 18:17:45,299 INFO sasl.SaslDataTransferClient: SASL encryption trust check: localHostTrusted = false, remoteHostTrusted = false
+2026-11-25 18:17:45,343 INFO sasl.SaslDataTransferClient: SASL encryption trust check: localHostTrusted = false, remoteHostTrusted = false
+2026-11-25 18:17:45,363 INFO mapreduce.JobSubmitter: number of splits:9
+2026-11-25 18:17:45,558 INFO sasl.SaslDataTransferClient: SASL encryption trust check: localHostTrusted = false, remoteHostTrusted = false
+2026-11-25 18:17:45,586 INFO mapreduce.JobSubmitter: Submitting tokens for job: job_1795629389731_0006
+2026-11-25 18:17:45,587 INFO mapreduce.JobSubmitter: Executing with tokens: []
+2026-11-25 18:17:45,815 INFO conf.Configuration: resource-types.xml not found
+2026-11-25 18:17:45,816 INFO resource.ResourceUtils: Unable to find 'resource-types.xml'.
+2026-11-25 18:17:45,889 INFO impl.YarnClientImpl: Submitted application application_1795629389731_0006
+2026-11-25 18:17:45,930 INFO mapreduce.Job: The url to track the job: http://resourcemanager:8088/proxy/application_1795629389731_0006/
+2026-11-25 18:17:45,934 INFO mapreduce.Job: Running job: job_1795629389731_0006
+2026-11-25 18:17:52,119 INFO mapreduce.Job: Job job_1795629389731_0006 running in uber mode : false
+2026-11-25 18:17:52,123 INFO mapreduce.Job:  map 0% reduce 0%
+2026-11-25 18:17:59,250 INFO mapreduce.Job:  map 11% reduce 0%
+2026-11-25 18:18:00,265 INFO mapreduce.Job:  map 33% reduce 0%
+2026-11-25 18:18:06,356 INFO mapreduce.Job:  map 67% reduce 0%
+2026-11-25 18:18:12,424 INFO mapreduce.Job:  map 100% reduce 0%
+2026-11-25 18:18:12,459 INFO mapreduce.Job: Job job_1795629389731_0006 completed successfully
+2026-11-25 18:18:12,607 INFO mapreduce.Job: Counters: 33
+	File System Counters
+		FILE: Number of bytes read=0
+		FILE: Number of bytes written=2063592
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+		HDFS: Number of bytes read=577584644
+		HDFS: Number of bytes written=81
+		HDFS: Number of read operations=63
+		HDFS: Number of large read operations=0
+		HDFS: Number of write operations=18
+		HDFS: Number of bytes read erasure-coded=0
+	Job Counters 
+		Launched map tasks=9
+		Rack-local map tasks=9
+		Total time spent by all maps in occupied slots (ms)=35533
+		Total time spent by all reduces in occupied slots (ms)=0
+		Total time spent by all map tasks (ms)=35533
+		Total vcore-milliseconds taken by all map tasks=35533
+		Total megabyte-milliseconds taken by all map tasks=36385792
+	Map-Reduce Framework
+		Map input records=32434490
+		Map output records=9
+		Input split bytes=1170
+		Spilled Records=0
+		Failed Shuffles=0
+		Merged Map outputs=0
+		GC time elapsed (ms)=487
+		CPU time spent (ms)=17340
+		Physical memory (bytes) snapshot=2009161728
+		Virtual memory (bytes) snapshot=23971823616
+		Total committed heap usage (bytes)=2025848832
+		Peak Map Physical memory (bytes)=226123776
+		Peak Map Virtual memory (bytes)=2667851776
+	File Input Format Counters 
+		Bytes Read=577583474
+	File Output Format Counters 
+		Bytes Written=81
+2026-11-25 18:18:12,611 INFO streaming.StreamJob: Output directory: /tmp/cp422/experiments/wc_64m_3
