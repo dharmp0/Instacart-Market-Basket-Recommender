@@ -1,0 +1,13 @@
+dataset,table,hdfs_rows,local_rows,brief_approx,hdfs_equals_local,matches_brief_rounding
+full,orders,3421083,3421083,3400000,yes,yes
+full,order_products__prior,32434489,32434489,32400000,yes,yes
+full,order_products__train,1384617,1384617,1400000,yes,yes
+full,products,49688,49688,49700,yes,yes
+full,aisles,134,134,134,yes,yes
+full,departments,21,21,21,yes,yes
+sample,orders,168209,168209,,yes,
+sample,order_products__prior,1592783,1592783,,yes,
+sample,order_products__train,70664,70664,,yes,
+sample,products,49688,49688,,yes,
+sample,aisles,134,134,,yes,
+sample,departments,21,21,,yes,

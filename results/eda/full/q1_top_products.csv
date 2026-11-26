@@ -1,0 +1,21 @@
+product_name,department,orders,reorder_rate
+Banana,produce,472565,0.8435008940569022
+Bag of Organic Bananas,produce,379450,0.832555013835815
+Organic Strawberries,produce,264683,0.7777038948477991
+Organic Baby Spinach,produce,241921,0.7725001136734719
+Organic Hass Avocado,produce,213584,0.7965531125927036
+Organic Avocado,produce,176815,0.7581031021123773
+Large Lemon,produce,152657,0.6960375220265038
+Strawberries,produce,142951,0.6981553119600422
+Limes,produce,140627,0.6810072034531064
+Organic Whole Milk,dairy eggs,137905,0.8303542293607918
+Organic Raspberries,produce,137057,0.7690887732841081
+Organic Yellow Onion,produce,113426,0.6971241161638425
+Organic Garlic,produce,109778,0.6801271657344823
+Organic Zucchini,produce,104823,0.6884462379439626
+Organic Blueberries,produce,100060,0.6288426943833699
+Cucumber Kirby,produce,97315,0.6917022041822946
+Organic Fuji Apple,produce,89632,0.7119220813995002
+Organic Lemon,produce,87746,0.689900394319969
+Apple Honeycrisp Organic,produce,85020,0.7352387673488591
+Organic Grape Tomatoes,produce,84255,0.6555100587502225

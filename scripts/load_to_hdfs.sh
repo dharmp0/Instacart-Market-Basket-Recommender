@@ -42,7 +42,10 @@ EVIDENCE=/results/hdfs
 mkdir -p "$EVIDENCE"
 
 hdfs dfsadmin -safemode wait
-hdfs dfs -mkdir -p /instacart/curated /instacart/output /instacart/scaled
+# Derived data is kept per RUN_MODE (see src/config.py PATHS), so sample runs never
+# overwrite full-data outputs.
+hdfs dfs -mkdir -p /instacart/curated/sample /instacart/curated/full \
+                   /instacart/output/sample /instacart/output/full /instacart/scaled
 
 LOADED=0
 if have_all /data .csv; then

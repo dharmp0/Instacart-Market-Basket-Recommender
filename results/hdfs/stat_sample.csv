@@ -1,0 +1,7 @@
+table,block_size_bytes,replication,size_bytes
+orders,134217728,2,1592131
+order_products__prior,134217728,2,8282349
+order_products__train,134217728,2,375452
+products,134217728,2,812794
+aisles,134217728,2,1338
+departments,134217728,2,211

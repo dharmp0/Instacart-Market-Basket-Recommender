@@ -6,7 +6,8 @@ data/*
 data/sample/*
 !data/sample/*.csv.gz
 *.csv
-!results/*.csv
+# Saved result tables (results/hdfs/, results/eda/<mode>/, ...) are small and the notebook reads them.
+!results/**/*.csv
 *.parquet
 results/**/*.parquet/
 *.zip

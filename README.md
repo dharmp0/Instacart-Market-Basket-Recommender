@@ -41,6 +41,14 @@ docker exec jupyter python scripts/make_scaled.py --mode full --factors 3 5   # 
 
 Both save their results to `results/` (`results/hdfs/*.csv`, `results/scaled_counts_full.csv`), which notebook section 2 displays. In Spark, read a scaled table with `src.scaling.load_scaled(spark, 3, "order_products__prior")`.
 
+Hive tables and EDA (M1 Phase 3) run inside notebook section 3, in whatever `RUN_MODE` the kernel has. Results go to `results/eda/<mode>/` and figures to `results/figures/eda/<mode>/`. To refresh the full-data results without touching the committed notebook, execute a copy:
+
+```bash
+docker exec -e RUN_MODE=full jupyter jupyter nbconvert --to notebook --execute notebooks/CP422_Instacart_Recommender.ipynb --output-dir /tmp --output run_full.ipynb --ExecutePreprocessor.timeout=3600
+```
+
+In Spark SQL the tables live in the `instacart` database: `<table>_raw` (EXTERNAL tables over the raw CSVs), `<table>` (typed views) and `order_products_by_dow` (Parquet, partitioned by `order_dow`).
+
 For the full data, download the [Instacart Market Basket Analysis dataset](https://www.kaggle.com/datasets/psparks/instacart-market-basket-analysis) and put these six CSVs directly in `data/`: `orders.csv`, `order_products__prior.csv`, `order_products__train.csv`, `products.csv`, `aisles.csv`, `departments.csv`.
 
 | Service | Purpose | URL or connection |
@@ -113,8 +121,8 @@ docker/nodemanager/  bde2020 nodemanager + python3 (Debian 9 archive sources)
 docker/jupyter/      pyspark-notebook + Hadoop 3.2.1 client (Java 8 only for Hadoop)
 scripts/             smoke_test.sh  load_to_hdfs.sh  make_sample.py  hdfs_experiments.sh
                      make_scaled.py  package_submission.sh
-src/                 config  spark_session  schemas  cleaning  fpgrowth  apriori_local
-                     als_model  serving  segmentation  stats  benchmarks  scaling
+src/                 config  spark_session  schemas  hive_tables  eda_plots  cleaning  fpgrowth
+                     apriori_local  als_model  serving  segmentation  stats  benchmarks  scaling
 mapreduce/           Hadoop Streaming Apriori (Python 3.5 compatible)
 notebooks/           CP422_Instacart_Recommender.ipynb
 data/                raw CSVs (gitignored) and data/sample/*.csv.gz (committed)
@@ -123,7 +131,7 @@ results/             saved CSV tables and figures
 
 ## Shared data contracts
 
-Parquet under `/instacart/curated/` and `/instacart/output/` on HDFS, or the same names under `data/` locally. Paths always come from `src.config.PATHS`.
+Parquet under `/instacart/curated/<mode>/` and `/instacart/output/<mode>/` on HDFS (`<mode>` is `sample` or `full`, from `RUN_MODE`), or the same names under `data/` locally. Keeping each mode in its own folder means the default sample run never overwrites full-data outputs. Paths always come from `src.config.PATHS`; never hardcode them.
 
 | Output | Schema | Producer | Consumers |
 | --- | --- | --- | --- |
@@ -161,5 +169,6 @@ This writes `CP422-Project-Code-GroupID.zip`, containing the notebook, `src/`, `
 - **Low memory:** give Docker Desktop 8 to 12 GB. The Spark driver uses 4 GB.
 - **Namenode in safe mode:** the scripts wait for it (`hdfs dfsadmin -safemode wait`). If it never leaves, check that both datanodes are up: `docker compose ps`.
 - **Namenode recreated (for example after `docker compose up -d --build namenode`):** it gets a new IP, and the datanodes keep retrying the old one, so HDFS stays in safe mode with 0 live datanodes. Fix: `docker compose restart datanode1 datanode2`.
+- **`Another instance of Derby may have already booted the database`:** the Hive metastore is an embedded Derby database in `metastore/`, which one Spark process can open at a time. Shut down the other notebook kernel (or script) that uses Spark, then rerun.
 - **YARN job stuck in ACCEPTED:** open http://localhost:8088/cluster/nodes and check that the nodemanager is RUNNING, not UNHEALTHY.
 - **Port already in use:** stop other local Hadoop, Jupyter or MongoDB instances, or change the host port in `docker-compose.yml`.

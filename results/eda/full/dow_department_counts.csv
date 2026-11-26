@@ -1,0 +1,148 @@
+order_dow,department,lines
+0,beverages,433110
+0,pets,17151
+0,canned goods,228161
+0,personal care,80387
+0,international,55728
+0,deli,209526
+0,dairy eggs,1020167
+0,meat seafood,151417
+0,alcohol,17437
+0,dry goods pasta,182149
+0,bakery,225382
+0,snacks,483709
+0,bulk,6137
+0,produce,1953784
+0,babies,81622
+0,household,126237
+0,breakfast,127162
+0,frozen,439144
+0,pantry,351950
+0,other,6086
+0,missing,13220
+1,personal care,72223
+1,canned goods,179995
+1,international,46394
+1,bulk,6339
+1,other,5978
+1,produce,1685056
+1,pets,14526
+1,missing,11378
+1,pantry,305068
+1,deli,184736
+1,alcohol,20600
+1,frozen,360790
+1,beverages,482695
+1,meat seafood,119042
+1,household,121267
+1,dairy eggs,957422
+1,snacks,537636
+1,bakery,204386
+1,dry goods pasta,147855
+1,breakfast,129413
+1,babies,73057
+6,bakery,163327
+6,missing,10072
+6,dry goods pasta,127263
+6,personal care,64251
+6,canned goods,163607
+6,household,102601
+6,beverages,341653
+6,bulk,4723
+6,alcohol,19304
+6,snacks,353801
+6,international,38728
+6,babies,56829
+6,dairy eggs,737729
+6,pets,15413
+6,produce,1338596
+6,frozen,336884
+6,pantry,276273
+6,meat seafood,108822
+6,deli,145169
+6,breakfast,90219
+6,other,5040
+2,snacks,399307
+2,deli,135582
+2,pantry,240848
+2,international,34429
+2,alcohol,20325
+2,beverages,371531
+2,pets,11924
+2,frozen,282308
+2,babies,56698
+2,produce,1198541
+2,canned goods,132596
+2,bulk,4559
+2,household,100229
+2,missing,8574
+2,meat seafood,86830
+2,dry goods pasta,111066
+2,bakery,152710
+2,other,4969
+2,personal care,59931
+2,dairy eggs,708983
+2,breakfast,95858
+5,snacks,394519
+5,pets,13704
+5,canned goods,129185
+5,meat seafood,87963
+5,bakery,153850
+5,produce,1181596
+5,breakfast,94329
+5,bulk,4580
+5,international,32836
+5,other,5053
+5,personal care,57888
+5,dairy eggs,712251
+5,deli,134434
+5,babies,51573
+5,dry goods pasta,103684
+5,pantry,248719
+5,household,99366
+5,beverages,376179
+5,missing,9415
+5,alcohol,27429
+5,frozen,290980
+3,alcohol,22459
+3,pets,12589
+3,other,4602
+3,frozen,266237
+3,household,95575
+3,meat seafood,77950
+3,dairy eggs,641481
+3,pantry,227591
+3,deli,122133
+3,missing,8312
+3,canned goods,119361
+3,dry goods pasta,98761
+3,produce,1069260
+3,breakfast,87143
+3,personal care,57299
+3,beverages,344815
+3,snacks,360898
+3,bakery,139410
+3,international,31540
+3,babies,52455
+3,bulk,4246
+4,other,4563
+4,bakery,137722
+4,frozen,260089
+4,deli,119669
+4,missing,8174
+4,bulk,3989
+4,pets,12417
+4,babies,51568
+4,canned goods,115153
+4,international,29598
+4,household,93391
+4,beverages,340146
+4,produce,1052458
+4,dairy eggs,635983
+4,personal care,55144
+4,snacks,357680
+4,pantry,225128
+4,meat seafood,76907
+4,breakfast,85445
+4,alcohol,26142
+4,dry goods pasta,95849
