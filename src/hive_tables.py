@@ -210,12 +210,19 @@ def _find_scan(node):
     return None
 
 
-def _scan_metrics(df):
+def _scan_metrics(df, label):
     """Run df and return what its file scan actually read, from the SQL metrics.
 
-    These are the same numbers the Spark UI's SQL tab shows on the scan node.
+    These are the same numbers the Spark UI's SQL tab shows on the scan node. The job
+    description makes the query easy to find there: it replaces "collect at <file:line>"
+    in the Description column.
     """
-    df.collect()
+    context = df.sparkSession.sparkContext
+    context.setJobDescription("Partition pruning evidence: " + label)
+    try:
+        df.collect()
+    finally:
+        context.setJobDescription(None)
     scan = _find_scan(df._jdf.queryExecution().executedPlan())
     metrics = scan.metrics()
     # scanTime is summed over all scan tasks: the total work, not the wall-clock latency.
@@ -248,8 +255,9 @@ def partition_pruning_evidence(spark, day=0, runs=5):
     spark.sql(pruned_sql).collect()
     spark.sql(full_sql).collect()
     scans = pd.DataFrame([
-        dict(query="order_dow = {}".format(day), **_scan_metrics(spark.sql(pruned_sql))),
-        dict(query="all days", **_scan_metrics(spark.sql(full_sql))),
+        dict(query="order_dow = {}".format(day),
+             **_scan_metrics(spark.sql(pruned_sql), "WHERE order_dow = {}".format(day))),
+        dict(query="all days", **_scan_metrics(spark.sql(full_sql), "all days (no filter)")),
     ])
     scans["share_of_bytes"] = scans["bytes_read"] / scans["bytes_read"].max()
 
