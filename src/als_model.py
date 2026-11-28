@@ -2,6 +2,149 @@
 """Spark ALS recommendation model helpers."""
 
 
-def train_als(user_item, rank=20, max_iter=10, reg_param=0.1):
-    """TODO (M4): Train an ALS implicit or explicit recommender and return model and metrics."""
-    pass
+import itertools
+import math
+import time
+
+import numpy as np
+import pandas as pd
+from pyspark.ml.recommendation import ALS
+from pyspark.sql import functions as F
+
+K = 10  # recommendations per user, used everywhere in this module
+
+# --------------------------------------------------------------------------------------
+# Paths and inputs
+# --------------------------------------------------------------------------------------
+
+def _path(kind, name):
+    """Path under config.PATHS.<kind> ('curated' or 'output'); never hardcode paths (README)."""
+    from src import config
+    base = getattr(config.PATHS, kind, None)
+    if base is None:
+        raise AttributeError("config.PATHS has no '{}'; check src/config.py and adjust _path()".format(kind))
+    return "{}/{}".format(str(base).rstrip("/"), name)
+
+
+def build_user_item(spark):
+    """Build user_item (user_id, product_id, purchase_count) from the prior orders.
+
+    Fallback for when M3's Phase 4 output is not on disk yet; same schema as the contract.
+    """
+    from src.schemas import load_table
+    orders = load_table(spark, "orders").filter(F.col("eval_set") == "prior").select("order_id", "user_id")
+    prior = load_table(spark, "order_products__prior").select("order_id", "product_id")
+    return (prior.join(orders, "order_id")
+                 .groupBy("user_id", "product_id")
+                 .agg(F.count("*").cast("int").alias("purchase_count")))
+
+
+def load_user_item(spark):
+    """Read M3's user_item Parquet if it exists, otherwise build it from the raw tables."""
+    try:
+        df = spark.read.parquet(_path("curated", "user_item"))
+        df.limit(1).count()  # force the read so a missing folder fails here
+        print("user_item: read M3's output from", _path("curated", "user_item"))
+        return df
+    except Exception as err:  # missing path (AnalysisException) or missing config attribute
+        print("user_item: M3's output not available ({}); building it from the prior orders.".format(
+            type(err).__name__))
+        return build_user_item(spark)
+
+
+def build_test_set(spark, user_item):
+    """One row per user: the set of products in their last order (order_products__train). Only users that appear in user_item are kept, because ALS can only recommend for users
+    it saw during training.
+    """
+    from src.schemas import load_table
+    orders = load_table(spark, "orders").filter(F.col("eval_set") == "train").select("order_id", "user_id")
+    train = load_table(spark, "order_products__train").select("order_id", "product_id")
+    test = (train.join(orders, "order_id")
+                 .groupBy("user_id")
+                 .agg(F.collect_set("product_id").alias("actual")))
+    return test.join(user_item.select("user_id").distinct(), "user_id")
+
+
+def prior_order_counts(spark):
+    """Number of prior orders per user (used to see where collaborative filtering helps)."""
+    from src.schemas import load_table
+    return (load_table(spark, "orders").filter(F.col("eval_set") == "prior")
+            .groupBy("user_id").agg(F.count("*").alias("n_orders")).toPandas())
+
+
+def set_checkpoint_dir(spark, path="/tmp/cp422/als_checkpoints"):
+    """ALS checkpoints every few iterations so the long lineage does not overflow the stack."""
+    spark.sparkContext.setCheckpointDir(path)
+
+
+
+#Model
+def train_als(user_item, rank=20, max_iter=10, reg_param=0.1, alpha=40.0, use_log = False):
+    #Training the ALS model on the user-item interaction data
+    df = user_item.select(F.col("user_id").cast("int"), 
+                          F.col("product_id").cast("int"), 
+                          (F.log1p("purchase_count") if use_log else F.col("purchase_count")).cast("float").alias("purchase_count"))
+    #Fit the ALS model
+    als = ALS(rank=rank, maxIter=max_iter, regParam=reg_param, alpha=alpha,
+               userCol="user_id", itemCol="product_id", ratingCol="purchase_count", 
+               coldStartStrategy="drop", checkpointInterval = 5, implicitPrefs = True, nonnegative = True)
+    #Track the training time
+    t0 = time.perf_counter()
+    model = als.fit(df)
+    return model, time.perf_counter() - t0
+
+
+def recommend(model, users, k=K):
+    """Top-k product ids per user as an ordered array (best first): columns user_id, recs."""
+    recs = model.recommendForUserSubset(users.select(F.col("user_id").cast("int")), k)
+    # recommendations is array<struct<product_id, rating>> sorted by score, so the nested
+    # field selects the ids in rank order.
+    return recs.select("user_id", F.col("recommendations.product_id").alias("recs"))
+
+#Baselines
+
+def popular_baseline(user_item, users, k=K):
+    """The k most purchased products overall, recommended to every user."""
+    top = (user_item.groupBy("product_id").agg(F.sum("purchase_count").alias("n"))
+                    .orderBy(F.desc("n"), "product_id").limit(k).collect())
+    top_ids = [F.lit(int(r["product_id"])) for r in top]
+    return users.select("user_id").withColumn("recs", F.array(*top_ids))
+
+
+def own_history_baseline(user_item, users, k=K):
+    """Each user's own k most-bought products (strong for groceries, where people reorder)."""
+    ranked = (user_item.join(users.select("user_id"), "user_id")
+              .groupBy("user_id")
+              # structs compare field by field, so sorting descending orders by purchase_count
+              .agg(F.sort_array(F.collect_list(F.struct("purchase_count", "product_id")), asc=False)
+                   .alias("s")))
+    return ranked.select("user_id", F.transform(F.slice("s", 1, k), lambda x: x["product_id"]).alias("recs"))
+
+
+
+def user_metrics(recs, actual, k=K):
+    """Precision@k, average precision@k and NDCG@k for one user."""
+
+    actual = set(int(a) for a in actual)
+    if not actual:
+        return 0.0, 0.0, 0.0
+    hits, ap_sum, dcg = 0, 0.0, 0.0
+    for i, p in enumerate(list(recs)[:k], start=1):
+        if int(p) in actual:
+            hits += 1
+            ap_sum += hits / i
+            dcg += 1.0 / math.log2(i + 1)
+    ideal = sum(1.0 / math.log2(i + 1) for i in range(1, min(len(actual), k) + 1))
+    return hits / k, ap_sum / min(len(actual), k), dcg / ideal
+
+
+def score_users(recs_df, test_df, k=K):
+    """Per-user metrics as a pandas frame (user_id, precision, ap, ndcg) for one method."""
+    joined = recs_df.join(test_df, "user_id").select("user_id", "recs", "actual").toPandas()
+    return score_frame(joined, k)
+
+
+def score_frame(joined, k=K):
+    """Same as score_users on a pandas frame with columns user_id, recs, actual."""
+    rows = [(u,) + user_metrics(r, a, k) for u, r, a in zip(joined["user_id"], joined["recs"], joined["actual"])]
+    return pd.DataFrame(rows, columns=["user_id", "precision", "ap", "ndcg"])
