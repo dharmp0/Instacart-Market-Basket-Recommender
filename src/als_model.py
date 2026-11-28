@@ -148,3 +148,123 @@ def score_frame(joined, k=K):
     """Same as score_users on a pandas frame with columns user_id, recs, actual."""
     rows = [(u,) + user_metrics(r, a, k) for u, r, a in zip(joined["user_id"], joined["recs"], joined["actual"])]
     return pd.DataFrame(rows, columns=["user_id", "precision", "ap", "ndcg"])
+
+#Tuning
+
+DEFAULT_GRID = {"rank": [10, 20, 50], "reg_param": [0.01, 0.1], "alpha": [1, 10, 40]}
+
+
+def tune_als(user_item, valid_users, valid_test, grid=None, use_log_options=(False, True),
+             max_iter=10, k=K):
+    """Grid search with ranking metrics (RMSE is meaningless for implicit feedback).
+
+    Every setting is trained on user_item, then scored on the validation users' last orders.
+    Returns one row per setting with the metrics and the training time.
+    """
+    grid = grid or DEFAULT_GRID
+    rows = []
+    combos = list(itertools.product(use_log_options, grid["rank"], grid["reg_param"], grid["alpha"]))
+    for n, (use_log, rank, reg, alpha) in enumerate(combos, start=1):
+        model, seconds = train_als(user_item, rank=rank, max_iter=max_iter, reg_param=reg,
+                                   alpha=alpha, use_log=use_log)
+        scores = score_users(recommend(model, valid_users, k), valid_test, k)
+        rows.append({"use_log": use_log, "rank": rank, "reg_param": reg, "alpha": alpha,
+                     "precision_at_10": scores["precision"].mean(), "map_at_10": scores["ap"].mean(),
+                     "ndcg_at_10": scores["ndcg"].mean(), "train_seconds": seconds})
+        print("  [{}/{}] log={} rank={} reg={} alpha={} -> MAP@10 {:.4f} ({:.1f}s)".format(
+            n, len(combos), use_log, rank, reg, alpha, rows[-1]["map_at_10"], seconds))
+        for factors in (model.userFactors, model.itemFactors):  # release cached factors
+            try:
+                factors.unpersist()
+            except Exception:
+                pass
+    return pd.DataFrame(rows)
+
+
+def best_per_variant(tuning):
+    """The best setting (highest validation MAP@10) for raw counts and for log1p counts."""
+    idx = tuning.groupby("use_log")["map_at_10"].idxmax()
+    return tuning.loc[idx].set_index("use_log")
+
+
+#Stats helpers
+
+def bucket_by_history(scores, order_counts):
+    """Mean metrics by how many prior orders the user has (1-5, 6-20, 21+)."""
+    merged = scores.merge(order_counts, on="user_id", how="left")
+    merged["history"] = pd.cut(merged["n_orders"], bins=[0, 5, 20, np.inf], labels=["1-5", "6-20", "21+"])
+    return (merged.groupby("history", observed=True)
+                  .agg(users=("user_id", "count"), precision_at_10=("precision", "mean"),
+                       map_at_10=("ap", "mean"), ndcg_at_10=("ndcg", "mean"))
+                  .reset_index())
+
+
+def beyond_accuracy(recs_lists, popularity, n_catalog):
+    """Catalog coverage and popularity bias of a set of recommendation lists.
+
+    popularity: dict product_id -> share of users who bought it in training.
+    coverage: share of the catalog recommended to at least one user.
+    popularity_bias: average popularity of the recommended items (higher = leans on hits).
+    """
+    flat = [int(p) for recs in recs_lists for p in recs]
+    return {"coverage": len(set(flat)) / n_catalog,
+            "popularity_bias": float(np.mean([popularity.get(p, 0.0) for p in flat])) if flat else 0.0}
+
+
+def item_popularity(user_item):
+    """product_id -> share of users who ever bought it (as a dict, ~50K entries)."""
+    n_users = user_item.select("user_id").distinct().count()
+    rows = user_item.groupBy("product_id").agg(F.countDistinct("user_id").alias("u")).collect()
+    return {int(r["product_id"]): r["u"] / n_users for r in rows}
+
+
+#Export User recs
+def export_user_recs(model, k=K):
+    """Write the top-k recommendations for every user as Parquet and return (path, rows)."""
+    recs = model.recommendForAllUsers(k)
+    out = recs.select(
+        "user_id",
+        # Spark names the score field "rating"; the contract calls it "score"
+        F.transform("recommendations", lambda r: F.struct(
+            r["product_id"].cast("int").alias("product_id"), r["rating"].cast("float").alias("score"))
+        ).alias("recs"))
+    path = _path("output", "user_recs")
+    out.write.mode("overwrite").parquet(path)
+    return path, out.count()
+
+
+#Plots
+
+
+def plot_metric_cis(table, path):
+    """Bar chart of MAP@10 and Precision@10 per method with bootstrap 95% CI error bars."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=False)
+    for ax, metric, label in zip(axes, ("ap", "precision"), ("MAP@10", "Precision@10")):
+        sub = table[table["metric"] == metric]
+        err = [sub["mean"] - sub["ci_low"], sub["ci_high"] - sub["mean"]]
+        ax.bar(sub["method"], sub["mean"], yerr=err, capsize=4, color="#4C72B0")
+        ax.set_title(label + " (95% bootstrap CI)")
+        ax.tick_params(axis="x", rotation=25)
+        for tick in ax.get_xticklabels():
+            tick.set_ha("right")
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def plot_by_history(table, path):
+    """Grouped bars: MAP@10 by user history bucket, one bar per method."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    pivot = table.pivot(index="history", columns="method", values="map_at_10")
+    ax = pivot.plot(kind="bar", figsize=(8, 4), rot=0)
+    ax.set_ylabel("MAP@10")
+    ax.set_xlabel("prior orders per user")
+    ax.set_title("Accuracy by user history")
+    ax.figure.tight_layout()
+    ax.figure.savefig(path, dpi=150)
+    plt.close(ax.figure)
