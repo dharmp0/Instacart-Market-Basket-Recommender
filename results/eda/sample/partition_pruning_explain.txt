@@ -29,7 +29,7 @@ Results [2]: [sum#604L, count#605L]
 
 (4) Exchange
 Input [2]: [sum#604L, count#605L]
-Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=1389]
+Arguments: SinglePartition, ENSURE_REQUIREMENTS, [plan_id=1436]
 
 (5) HashAggregate
 Input [2]: [sum#604L, count#605L]
