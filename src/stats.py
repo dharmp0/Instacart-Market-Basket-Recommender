@@ -261,32 +261,209 @@ def basket_size_summary(sizes, counts):
 
 
 # M2: association rule significance
+# AI-assisted (M2 functions): drafted with Claude, reviewed and modified by Aatmik Bhagat.
 
 def rule_significance(rules, n_transactions):
-    """TODO (M2): Chi-square or Fisher exact test per rule from its 2x2 support table."""
-    pass
+    """Chi-square or Fisher exact test per rule from its 2x2 support table.
+
+    rules needs pair_count, antecedent_count and consequent_count (as from
+    src.apriori_local.pairs_to_rules). For a rule A -> B over N baskets the table is
+
+                 B         not B
+        A        n_ab      n_a - n_ab
+        not A    n_b-n_ab  N - n_a - n_b + n_ab
+
+    H0: A and B occur independently (lift = 1). The chi-square statistic is computed for
+    all rules at once (vectorised); Fisher's exact test replaces it where any expected cell
+    is below 5, the usual rule for when the chi-square approximation breaks down.
+    The effect size is the phi coefficient, which, unlike p, does not grow with N.
+    Returns a copy of rules with chi2, p_value, test, phi and expected_min columns.
+    """
+    out = rules.copy()
+    n = float(n_transactions)
+    a = out["pair_count"].astype(float).values
+    b = out["antecedent_count"].astype(float).values - a
+    c = out["consequent_count"].astype(float).values - a
+    d = n - a - b - c
+    row1, row2, col1, col2 = a + b, c + d, a + c, b + d
+    denom = row1 * row2 * col1 * col2
+    with np.errstate(divide="ignore", invalid="ignore"):
+        chi2 = np.where(denom > 0, n * (a * d - b * c) ** 2 / denom, 0.0)
+        phi = np.where(denom > 0, (a * d - b * c) / np.sqrt(denom), 0.0)
+    p = sps.chi2.sf(chi2, 1)
+    expected_min = np.minimum.reduce([row1 * col1, row1 * col2, row2 * col1, row2 * col2]) / n
+    test = np.where(expected_min < 5, "fisher", "chi2")
+    for i in np.where(expected_min < 5)[0]:
+        p[i] = sps.fisher_exact([[a[i], b[i]], [c[i], d[i]]])[1]
+    out["chi2"], out["p_value"], out["test"] = chi2, p, test
+    out["phi"], out["expected_min"] = phi, expected_min
+    return out
 
 
 def benjamini_hochberg(p_values, alpha=0.05):
-    """TODO (M2): Benjamini-Hochberg adjusted p-values and rejection flags."""
-    pass
+    """Benjamini-Hochberg adjusted p-values and rejection flags.
+
+    Testing hundreds of rules at alpha 0.05 would pass about 5% of truly independent pairs
+    by chance. BH controls the false discovery rate instead: rank the p-values, scale the
+    i-th smallest by m / i, then take a running minimum from the largest down so the
+    adjusted values stay monotone. Returns (adjusted p-values, reject flags) as arrays in
+    the original order.
+    """
+    p = np.asarray(p_values, dtype=float)
+    m = len(p)
+    if m == 0:
+        return np.array([]), np.array([], dtype=bool)
+    order = np.argsort(p)
+    scaled = p[order] * m / np.arange(1, m + 1)
+    adjusted_sorted = np.minimum.accumulate(scaled[::-1])[::-1].clip(max=1.0)
+    adjusted = np.empty(m)
+    adjusted[order] = adjusted_sorted
+    return adjusted, adjusted <= alpha
 
 
-def bootstrap_rule_stability(transactions, rules, n_boot=100, seed=42):
-    """TODO (M2): Share of bootstrap resamples in which each rule is found again."""
-    pass
+def bootstrap_rule_stability(transactions, rules, n_boot=100, seed=42, min_support=0.01,
+                             min_confidence=None):
+    """Share of bootstrap resamples in which each rule is found again.
+
+    transactions: list of sets of product_ids (the sample; see apriori_local.read_transactions).
+    Each resample draws N baskets with replacement. Rather than copying baskets, it draws how
+    many times each basket is picked (a bincount of N random indices) and sums those weights
+    over the baskets that contain a rule's items. A rule is "found again" when its pair count
+    reaches ceil(min_support * N) and, if given, its confidence reaches min_confidence.
+    Rules with stability near 1 are robust; near 0.5 they sit on the support threshold.
+    Returns a copy of rules with a stability column.
+    """
+    rng = np.random.default_rng(seed)
+    n = len(transactions)
+    min_count = int(np.ceil(min_support * n))
+    # basket indices per item, only for items that appear in some rule
+    wanted = set(rules["antecedent"]).union(rules["consequent"])
+    index = {item: [] for item in wanted}
+    for i, basket in enumerate(transactions):
+        for item in basket & wanted:
+            index[item].append(i)
+    index = {item: np.array(ix, dtype=np.int64) for item, ix in index.items()}
+    pair_ix = [np.intersect1d(index[a], index[b], assume_unique=True)
+               for a, b in zip(rules["antecedent"], rules["consequent"])]
+    ante_ix = [index[a] for a in rules["antecedent"]]
+
+    found = np.zeros(len(rules))
+    for _ in range(n_boot):
+        weights = np.bincount(rng.integers(0, n, n), minlength=n)
+        for r in range(len(rules)):
+            pair_count = weights[pair_ix[r]].sum()
+            ok = pair_count >= min_count
+            if ok and min_confidence is not None:
+                ok = pair_count / max(weights[ante_ix[r]].sum(), 1) >= min_confidence
+            found[r] += ok
+    out = rules.copy()
+    out["stability"] = found / n_boot
+    return out
 
 
 # M3: benchmark statistics (raw runs come from src.benchmarks)
+#
+# AI assistance (cited per the CP422 generative AI policy): this M3 code was written with Claude (Anthropic, claude.ai),
+# then reviewed, run and tested by Aryan Kakkar (M3).
+# The original stub file was scaffolded by GitHub Copilot.
+
+def _cores(setting):
+    """Core count from a Spark master string: local[4] -> 4."""
+    inside = str(setting).split("[", 1)[-1].rstrip("]")
+    return int(inside) if inside.isdigit() else None
+
 
 def speedup_efficiency(summary, baseline_setting="local[1]"):
-    """TODO (M3): Speedup and parallel efficiency vs cores from a benchmarks summary."""
-    pass
+    """Speedup and parallel efficiency vs cores from a benchmarks summary.
+
+    summary: one row per setting with setting, n, mean, std (src.benchmarks.summarize).
+      speedup     S(p) = T(1) / T(p)
+      efficiency  E(p) = S(p) / p            (1.0 = perfect linear scaling)
+      serial_fraction  Karp-Flatt e(p) = (1/S - 1/p) / (1 - 1/p)
+    Karp-Flatt estimates the share of the work that did not parallelise (Amdahl's serial
+    part plus overhead). If it stays flat as p grows, the limit is a fixed serial part
+    (driver work, task scheduling); if it grows, overhead grows with the core count.
+    The speedup CI uses the delta method on the two run means (log S has variance
+    sd1^2/(n1 m1^2) + sdp^2/(np mp^2)), so it reflects run-to-run noise in both timings.
+    """
+    df = summary.copy()
+    df["cores"] = df["setting"].map(_cores)
+    df = df.dropna(subset=["cores"]).sort_values("cores").reset_index(drop=True)
+    base = df[df["setting"] == baseline_setting]
+    if base.empty:
+        raise ValueError("baseline setting {} not in summary".format(baseline_setting))
+    b = base.iloc[0]
+    p = df["cores"].astype(float)
+    df["speedup"] = b["mean"] / df["mean"]
+    df["efficiency"] = df["speedup"] / p
+    with np.errstate(divide="ignore", invalid="ignore"):
+        df["serial_fraction"] = np.where(p > 1, (1 / df["speedup"] - 1 / p) / (1 - 1 / p), np.nan)
+    log_se = np.sqrt((b["std"] ** 2) / (b["n"] * b["mean"] ** 2)
+                     + (df["std"] ** 2) / (df["n"] * df["mean"] ** 2))
+    dof = np.maximum(np.minimum(b["n"], df["n"]) - 1, 1)
+    t = sps.t.ppf(0.975, dof)
+    df["speedup_ci_low"] = df["speedup"] * np.exp(-t * log_se)
+    df["speedup_ci_high"] = df["speedup"] * np.exp(t * log_se)
+    df.loc[df["setting"] == baseline_setting, ["speedup_ci_low", "speedup_ci_high"]] = 1.0
+    return df[["setting", "cores", "n", "mean", "std", "speedup", "speedup_ci_low", "speedup_ci_high",
+               "efficiency", "serial_fraction"]]
+
+
+def speedup_test(baseline_seconds, parallel_seconds, cores):
+    """Welch t-test: is the run with `cores` cores faster than one core?
+
+    H0: equal mean runtime. Welch's version does not assume equal variances (a 1-core run
+    is usually noisier in absolute seconds). Effect size: the speedup ratio itself, which
+    is what matters in practice; with 5 runs per setting p alone says little.
+    """
+    base = np.asarray(baseline_seconds, dtype=float)
+    par = np.asarray(parallel_seconds, dtype=float)
+    stat, p = sps.ttest_ind(base, par, equal_var=False, alternative="greater")
+    speedup = base.mean() / par.mean()
+    return TestResult(
+        name="Core scaling: 1 vs {} cores".format(cores),
+        hypothesis="mean runtime on 1 core = mean runtime on {} cores".format(cores),
+        statistic=float(stat), p_value=float(p), effect_size=float(speedup), effect_label="speedup",
+        meaning="{} cores run the job {:.2f}x faster, {:.0%} parallel efficiency".format(
+            cores, speedup, speedup / cores),
+        n=int(len(base) + len(par)), test="Welch t-test (one-sided)")
 
 
 def runtime_regression(sizes, seconds):
-    """TODO (M3): Linear fit of runtime vs data size, with slope, intercept and R^2."""
-    pass
+    """Linear fit of runtime vs data size, with slope, intercept and R^2.
+
+    sizes and seconds are the raw runs (one point per timed run, not the means), so the
+    fit and its p-value reflect run-to-run noise. H0: slope = 0 (runtime does not depend on
+    size). Effect size: R^2. A second fit on log-log axes gives the scaling exponent b in
+    T ~ size^b: b ~ 1 is linear scaling, b < 1 means fixed overhead dominates at small
+    sizes, b > 1 means something grows faster than the data (shuffles, skew, spilling).
+    Returns (TestResult, fit dict with slope, intercept, their 95% CIs, r2 and exponent).
+    """
+    x = np.asarray(sizes, dtype=float)
+    y = np.asarray(seconds, dtype=float)
+    fit = sps.linregress(x, y)
+    t = sps.t.ppf(0.975, len(x) - 2)
+    log_fit = sps.linregress(np.log(x), np.log(y))
+    info = {
+        "slope": fit.slope, "slope_ci_low": fit.slope - t * fit.stderr,
+        "slope_ci_high": fit.slope + t * fit.stderr,
+        "intercept": fit.intercept, "intercept_ci_low": fit.intercept - t * fit.intercept_stderr,
+        "intercept_ci_high": fit.intercept + t * fit.intercept_stderr,
+        "r2": fit.rvalue ** 2, "exponent": log_fit.slope,
+        "exponent_ci_low": log_fit.slope - t * log_fit.stderr,
+        "exponent_ci_high": log_fit.slope + t * log_fit.stderr, "n": len(x),
+    }
+    result = TestResult(
+        name="Runtime vs data size",
+        hypothesis="runtime does not change with data size (slope = 0)",
+        statistic=float(fit.slope / fit.stderr) if fit.stderr > 0 else float("inf"),
+        p_value=float(fit.pvalue), effect_size=float(info["r2"]), effect_label="R^2",
+        meaning="each extra unit of data adds {:.2f}s (95% CI {:.2f} to {:.2f}); fixed cost {:.1f}s; "
+                "scaling exponent {:.2f} (1 = linear)".format(
+                    info["slope"], info["slope_ci_low"], info["slope_ci_high"], info["intercept"],
+                    info["exponent"]),
+        n=len(x), test="OLS linear regression")
+    return result, info
 
 
 # M4: recommender evaluation statistics
