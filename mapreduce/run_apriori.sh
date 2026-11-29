@@ -8,6 +8,7 @@
 # absolute basket count (e.g. 100). Default 0.01.
 # Results land in HDFS ($OUT) and, through the ./results mount, in the repo under
 # results/apriori/<mode>/ (merged outputs, job logs with counters, apriori_runs.csv).
+# AI-assisted: drafted with Claude, reviewed and modified by Aatmik Bhagat.
 set -euo pipefail
 
 # Same per-mode folders as src/config.py PATHS: RUN_MODE=sample (default) or full.

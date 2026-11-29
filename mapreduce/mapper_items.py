@@ -7,6 +7,7 @@ Print nothing to stdout except key<TAB>value lines.
 
 The support count of a product is the number of baskets that contain it, so each basket
 emits each of its products once and the reducer adds up the 1s per product_id.
+AI-assisted: drafted with Claude, reviewed and modified by Aatmik Bhagat.
 """
 import sys
 

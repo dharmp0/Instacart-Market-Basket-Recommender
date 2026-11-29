@@ -261,6 +261,7 @@ def basket_size_summary(sizes, counts):
 
 
 # M2: association rule significance
+# AI-assisted (M2 functions): drafted with Claude, reviewed and modified by Aatmik Bhagat.
 
 def rule_significance(rules, n_transactions):
     """Chi-square or Fisher exact test per rule from its 2x2 support table.

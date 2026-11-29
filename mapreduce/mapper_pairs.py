@@ -8,6 +8,7 @@ Python 3.5 compatible: no f-strings, no type-hint syntax.
 Apriori principle: a pair can only be frequent if both of its items are frequent, so
 infrequent items are dropped BEFORE pairs are generated. A basket with n items gives
 n*(n-1)/2 pairs, so shrinking n first is what keeps stage 2 affordable.
+AI-assisted: drafted with Claude, reviewed and modified by Aatmik Bhagat.
 """
 import os
 import sys

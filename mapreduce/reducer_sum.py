@@ -8,6 +8,7 @@ Python 3.5 compatible: no f-strings, no type-hint syntax.
 The same script is the combiner: `reducer_sum.py --combiner` sums without filtering.
 A combiner only sees one map task's output, so a product that is rare inside one split
 can still be frequent overall; the min support filter must only run in the reducer.
+AI-assisted: drafted with Claude, reviewed and modified by Aatmik Bhagat.
 """
 import os
 import sys
