@@ -469,10 +469,43 @@ def runtime_regression(sizes, seconds):
 # M4: recommender evaluation statistics
 
 def bootstrap_ci(values, n_boot=1000, level=0.95, seed=42):
-    """TODO (M4): Bootstrap percentile CI of a per-user metric mean (e.g. MAP@10)."""
-    pass
+    """Bootstrap percentile CI of a per-user metric mean (e.g. MAP@10)."""
+    
+    values = np.asarray(values, dtype=float)
+    rng = np.random.default_rng(seed)
 
+    means = np.array([rng.choice(values, size=len(values), replace=True).mean() for _ in range(n_boot)])
+    alpha = (1 - level) / 2
+    low, high = np.percentile(means, [100 * alpha, 100 *(1 - alpha)])
+    
+    return float(values.mean()), float(low), float(high)
 
-def paired_wilcoxon(model_scores, baseline_scores):
-    """TODO (M4): Paired Wilcoxon signed-rank test of per-user metrics vs a baseline."""
-    pass
+# AI-assisted: drafted with Claude, reviewed and modified by Jaiden
+def paired_wilcoxon(model_scores, baseline_scores, name="Model vs baseline", metric="MAP@10"):
+    """Paired Wilcoxon signed-rank test of per-user metrics vs a baseline."""
+    #model scores - baseline scores, drop differences of 0 since they dont impact which model is better
+    diff = np.asarray(model_scores, dtype=float) - np.asarray(baseline_scores, dtype=float)
+    n_users = len(diff)
+    diff = diff[diff != 0]
+    if len(diff) == 0:
+        raise ValueError("all paired scores are identical, so the test is undefined")
+
+    #using wilcoxon test from scipy.stats, which returns the test statistic and p-value
+    res = sps.wilcoxon(diff) 
+    ranks = sps.rankdata(np.abs(diff))
+    w_plus, w_minus = ranks[diff > 0].sum(), ranks[diff < 0].sum()
+
+    r = float((w_plus - w_minus) / (w_plus + w_minus)) #effect size
+    magnitude = "negligible" if abs(r) < 0.1 else "small" if abs(r) < 0.3 else "medium" if abs(r) < 0.5 else "large"
+    wins, losses = int((diff > 0).sum()), int((diff < 0).sum())
+    better = "better" if r > 0 else "worse"
+    return TestResult(
+        name=name,
+        hypothesis="the model and the baseline have the same distribution of per-user {}".format(metric),
+        statistic=float(res.statistic), p_value=float(res.pvalue), effect_size=r,
+        effect_label="rank-biserial r ({})".format(magnitude), n=n_users,
+        test="paired Wilcoxon signed-rank",
+        meaning="across paired users the model scores higher for {:,}, lower for {:,}, and ties for {:,}; "
+        "rank-weighted, it is {} the baseline".format(wins, losses, n_users - len(diff),
+        "ahead of" if r > 0 else "behind" if r < 0 else "level with")
+    )
