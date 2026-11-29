@@ -1,0 +1,3 @@
+name,hypothesis,statistic,p_value,effect_size,effect_label,meaning,n,effect_ci_low,effect_ci_high,test
+Core scaling: 1 vs 8 cores,mean runtime on 1 core = mean runtime on 8 cores,-0.40194165590550257,0.6477013084644561,0.9725934291686043,speedup,"8 cores run the job 0.97x faster, 12% parallel efficiency",10,,,Welch t-test (one-sided)
+Runtime vs data size,runtime does not change with data size (slope = 0),9.74512670114098,1.3267934280579908e-08,0.840662129471754,R^2,each extra unit of data adds 3.83s (95% CI 3.01 to 4.66); fixed cost 3.1s; scaling exponent 0.69 (1 = linear),20,,,OLS linear regression

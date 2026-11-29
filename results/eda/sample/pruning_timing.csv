@@ -1,11 +1,11 @@
 experiment,setting,run,seconds,rows,timestamp
-partition_pruning,order_dow = 0,1,0.2558,1,2026-11-26T01:17:28.372590+00:00
-partition_pruning,order_dow = 0,2,0.2307,1,2026-11-26T01:17:28.603322+00:00
-partition_pruning,order_dow = 0,3,0.1884,1,2026-11-26T01:17:28.791778+00:00
-partition_pruning,order_dow = 0,4,0.1308,1,2026-11-26T01:17:28.922630+00:00
-partition_pruning,order_dow = 0,5,0.1421,1,2026-11-26T01:17:29.064779+00:00
-partition_pruning,all days,1,0.1674,1,2026-11-26T01:17:29.449530+00:00
-partition_pruning,all days,2,0.1351,1,2026-11-26T01:17:29.584637+00:00
-partition_pruning,all days,3,0.1385,1,2026-11-26T01:17:29.723127+00:00
-partition_pruning,all days,4,0.1578,1,2026-11-26T01:17:29.880902+00:00
-partition_pruning,all days,5,0.1409,1,2026-11-26T01:17:30.021851+00:00
+partition_pruning,order_dow = 0,1,0.1183,1,2026-11-29T20:07:03.258858+00:00
+partition_pruning,order_dow = 0,2,0.1282,1,2026-11-29T20:07:03.387034+00:00
+partition_pruning,order_dow = 0,3,0.1265,1,2026-11-29T20:07:03.513548+00:00
+partition_pruning,order_dow = 0,4,0.1225,1,2026-11-29T20:07:03.636089+00:00
+partition_pruning,order_dow = 0,5,0.1097,1,2026-11-29T20:07:03.745844+00:00
+partition_pruning,all days,1,0.1775,1,2026-11-29T20:07:04.081700+00:00
+partition_pruning,all days,2,0.1409,1,2026-11-29T20:07:04.222668+00:00
+partition_pruning,all days,3,0.1435,1,2026-11-29T20:07:04.366177+00:00
+partition_pruning,all days,4,0.1433,1,2026-11-29T20:07:04.509545+00:00
+partition_pruning,all days,5,0.1665,1,2026-11-29T20:07:04.676076+00:00
