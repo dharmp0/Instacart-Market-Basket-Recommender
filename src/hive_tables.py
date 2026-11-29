@@ -1,3 +1,4 @@
+# AI-assisted: drafted with Claude, reviewed and modified by Dharm Patel.
 """Hive tables over the raw data, plus the partitioned curated table (Phase 3, M1).
 
 Hive runs inside Spark (enableHiveSupport, embedded Derby metastore), so there is no

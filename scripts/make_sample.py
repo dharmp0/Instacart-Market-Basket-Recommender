@@ -1,3 +1,4 @@
+# AI-assisted: drafted with Claude, reviewed and modified by Dharm Patel.
 """Build the development sample: a fraction of USERS (not rows) with all of their data.
 
 Sampling by user_id keeps every sampled user's full order history and every basket
