@@ -470,14 +470,14 @@ def runtime_regression(sizes, seconds):
 
 def bootstrap_ci(values, n_boot=1000, level=0.95, seed=42):
     """Bootstrap percentile CI of a per-user metric mean (e.g. MAP@10)."""
-    
+
     values = np.asarray(values, dtype=float)
     rng = np.random.default_rng(seed)
 
     means = np.array([rng.choice(values, size=len(values), replace=True).mean() for _ in range(n_boot)])
     alpha = (1 - level) / 2
     low, high = np.percentile(means, [100 * alpha, 100 *(1 - alpha)])
-    
+
     return float(values.mean()), float(low), float(high)
 
 # AI-assisted: drafted with Claude, reviewed and modified by Jaiden
@@ -491,14 +491,13 @@ def paired_wilcoxon(model_scores, baseline_scores, name="Model vs baseline", met
         raise ValueError("all paired scores are identical, so the test is undefined")
 
     #using wilcoxon test from scipy.stats, which returns the test statistic and p-value
-    res = sps.wilcoxon(diff) 
+    res = sps.wilcoxon(diff)
     ranks = sps.rankdata(np.abs(diff))
     w_plus, w_minus = ranks[diff > 0].sum(), ranks[diff < 0].sum()
 
     r = float((w_plus - w_minus) / (w_plus + w_minus)) #effect size
     magnitude = "negligible" if abs(r) < 0.1 else "small" if abs(r) < 0.3 else "medium" if abs(r) < 0.5 else "large"
     wins, losses = int((diff > 0).sum()), int((diff < 0).sum())
-    better = "better" if r > 0 else "worse"
     return TestResult(
         name=name,
         hypothesis="the model and the baseline have the same distribution of per-user {}".format(metric),
@@ -509,3 +508,36 @@ def paired_wilcoxon(model_scores, baseline_scores, name="Model vs baseline", met
         "rank-weighted, it is {} the baseline".format(wins, losses, n_users - len(diff),
         "ahead of" if r > 0 else "behind" if r < 0 else "level with")
     )
+
+
+# M5: recommender accuracy across customer segments
+# AI-assisted (Claude): written by Claude (Anthropic) for Daniel Primandono (M5).
+
+def segment_accuracy_table(frame, value="ap_at_10", n_boot=1000, seed=42):
+    """Per segment: users, mean score and a bootstrap 95% CI of the mean."""
+    rng = np.random.default_rng(seed)
+    rows = {}
+    for segment, values in frame.groupby("segment")[value]:
+        boot = rng.choice(values.to_numpy(), size=(n_boot, len(values))).mean(axis=1)
+        rows[segment] = {"users": len(values), "mean_" + value: values.mean(),
+                         "ci_low": np.percentile(boot, 2.5), "ci_high": np.percentile(boot, 97.5)}
+    return pd.DataFrame(rows).T.rename_axis("segment")
+
+
+def kruskal_by_segment(frame, value="ap_at_10"):
+    """Kruskal-Wallis H test of a per-user score across segments.
+
+    Rank-based, so it suits AP@10 (many zeros, long tail). Effect size epsilon^2 =
+    (H - k + 1) / (n - k), the share of rank variance explained by the segment.
+    """
+    groups = [values.to_numpy() for _, values in frame.groupby("segment")[value]]
+    h, p = sps.kruskal(*groups)
+    n, k = len(frame), len(groups)
+    eps = max((h - k + 1) / (n - k), 0.0)
+    size = "large" if eps >= 0.26 else "medium" if eps >= 0.08 else "small" if eps >= 0.01 else "negligible"
+    return TestResult(
+        name=value + " by customer segment", test="Kruskal-Wallis H",
+        hypothesis="the {} distribution is the same in every segment".format(value),
+        statistic=float(h), p_value=float(p), effect_size=float(eps), effect_label="epsilon^2 ({})".format(size),
+        meaning=("accuracy depends on the kind of shopper" if p < 0.05
+                 else "no evidence that accuracy differs between segments"), n=int(n))

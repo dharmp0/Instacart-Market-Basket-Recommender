@@ -82,12 +82,12 @@ def set_checkpoint_dir(spark, path="/tmp/cp422/als_checkpoints"):
 #Model
 def train_als(user_item, rank=20, max_iter=10, reg_param=0.1, alpha=40.0, use_log = False):
     #Training the ALS model on the user-item interaction data
-    df = user_item.select(F.col("user_id").cast("int"), 
-                          F.col("product_id").cast("int"), 
+    df = user_item.select(F.col("user_id").cast("int"),
+                          F.col("product_id").cast("int"),
                           (F.log1p("purchase_count") if use_log else F.col("purchase_count")).cast("float").alias("purchase_count"))
     #Fit the ALS model
     als = ALS(rank=rank, maxIter=max_iter, regParam=reg_param, alpha=alpha,
-               userCol="user_id", itemCol="product_id", ratingCol="purchase_count", 
+               userCol="user_id", itemCol="product_id", ratingCol="purchase_count",
                coldStartStrategy="drop", checkpointInterval = 5, implicitPrefs = True, nonnegative = True)
     #Track the training time
     t0 = time.perf_counter()
