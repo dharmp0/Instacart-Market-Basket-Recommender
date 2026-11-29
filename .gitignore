@@ -23,3 +23,5 @@ derby.log
 .env
 .venv/
 CLAUDE.md
+# Hadoop checksum files written next to hdfs dfs -getmerge output
+*.crc
