@@ -1,0 +1,4 @@
+min_support,min_count,n_baskets,n_freq_items,n_freq_pairs,stage1_sec,stage2_sec,total_sec,stage1_combine_in,stage1_combine_out,stage2_combine_in,stage2_combine_out,stage2_shuffle_bytes,reducers
+0.01,1579,157899,105,16,24,24,48,1592783,60735,787237,10901,183194,2
+0.005,790,157899,256,80,22,26,48,1592783,60735,1574579,62656,1017702,2
+0.001,158,157899,1810,1972,23,29,52,1592783,60735,5253705,1227785,19235196,2
