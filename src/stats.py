@@ -429,6 +429,25 @@ def speedup_test(baseline_seconds, parallel_seconds, cores):
         n=int(len(base) + len(par)), test="Welch t-test (one-sided)")
 
 
+# AI-assisted: drafted with Claude, reviewed and modified by Dharm Patel (M1, notebook integration).
+def compare_runtimes(baseline_seconds, candidate_seconds, name, baseline_label, candidate_label):
+    """Welch t-test: is the candidate setting faster than the baseline (e.g. two join strategies)?
+
+    Same test as speedup_test, for any two settings rather than 1 vs N cores. H0: equal mean
+    runtime. Effect size: the speedup baseline mean / candidate mean.
+    """
+    base = np.asarray(baseline_seconds, dtype=float)
+    cand = np.asarray(candidate_seconds, dtype=float)
+    stat, p = sps.ttest_ind(base, cand, equal_var=False, alternative="greater")
+    speedup = base.mean() / cand.mean()
+    return TestResult(
+        name=name, hypothesis="mean runtime of {} = mean runtime of {}".format(baseline_label, candidate_label),
+        statistic=float(stat), p_value=float(p), effect_size=float(speedup), effect_label="speedup",
+        meaning="{} runs {:.2f}x as fast as {} ({:.2f}s vs {:.2f}s on average)".format(
+            candidate_label, speedup, baseline_label, cand.mean(), base.mean()),
+        n=int(len(base) + len(cand)), test="Welch t-test (one-sided)")
+
+
 def runtime_regression(sizes, seconds):
     """Linear fit of runtime vs data size, with slope, intercept and R^2.
 

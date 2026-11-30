@@ -1,4 +1,5 @@
 #!/bin/bash
+# AI-assisted: drafted with Claude, reviewed and modified by Dharm Patel.
 # HDFS evidence for the report: row counts, block size and replication experiments.
 # Run inside the namenode after load_to_hdfs.sh:
 #   docker exec -it namenode bash /scripts/hdfs_experiments.sh

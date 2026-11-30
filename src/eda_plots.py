@@ -1,3 +1,4 @@
+# AI-assisted: drafted with Claude, reviewed and modified by Dharm Patel.
 """Figures for the Phase 3 EDA (M1): one function per exploration query or test.
 
 Each function takes the small pandas result the notebook already computed, draws one

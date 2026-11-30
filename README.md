@@ -41,6 +41,12 @@ docker exec jupyter python scripts/make_scaled.py --mode full --factors 3 5   # 
 
 Both save their results to `results/` (`results/hdfs/*.csv`, `results/scaled_counts_full.csv`), which notebook section 2 displays. In Spark, read a scaled table with `src.scaling.load_scaled(spark, 3, "order_products__prior")`.
 
+Scaling on the full data (section 10 reads the result if present; about an hour, not while a notebook kernel uses Spark):
+
+```bash
+docker exec jupyter python scripts/run_full_benchmarks.py --factors 1 3 5 --cores 2 4 8 --runs 2   # results/benchmarks/full/
+```
+
 Hive tables and EDA (M1 Phase 3) run inside notebook section 3, in whatever `RUN_MODE` the kernel has. Results go to `results/eda/<mode>/` and figures to `results/figures/eda/<mode>/`. To refresh the full-data results without touching the committed notebook, execute a copy:
 
 ```bash

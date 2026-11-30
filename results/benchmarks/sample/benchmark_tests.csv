@@ -1,0 +1,4 @@
+name,hypothesis,statistic,p_value,effect_size,effect_label,meaning,n,effect_ci_low,effect_ci_high,test
+Core scaling: 1 vs 8 cores,mean runtime on 1 core = mean runtime on 8 cores,5.137774402261688,0.0006669142515572491,1.6689885948523464,speedup,"8 cores run the job 1.67x faster, 21% parallel efficiency",10,,,Welch t-test (one-sided)
+Runtime vs data size,runtime does not change with data size (slope = 0),11.220691170611294,1.4758237489420492e-09,0.8749165331456816,R^2,each extra unit of data adds 3.45s (95% CI 2.80 to 4.09); fixed cost 6.8s; scaling exponent 0.47 (1 = linear),20,,,OLS linear regression
+Join strategy: broadcast vs sort-merge,mean runtime of sort-merge join = mean runtime of broadcast join,1.771039230786026,0.062244385313262374,1.3766995989435584,speedup,broadcast join runs 1.38x as fast as sort-merge join (1.43s vs 1.97s on average),10,,,Welch t-test (one-sided)
