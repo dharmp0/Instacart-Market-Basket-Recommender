@@ -1,3 +1,3 @@
 query,partitions_read,files_read,bytes_read,rows_read,scan_time_ms_all_tasks,share_of_bytes
-order_dow = 0,1,1,2550447,307027,9,0.1837489101276608
-all days,7,7,13880066,1592783,352,1.0
+order_dow = 0,1,1,2550447,307027,10,0.1837489101276608
+all days,7,7,13880066,1592783,288,1.0

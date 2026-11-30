@@ -1,0 +1,2 @@
+name,hypothesis,statistic,p_value,effect_size,effect_label,meaning,n,effect_ci_low,effect_ci_high,test
+Runtime vs data size (full data),runtime does not change with data size (slope = 0),24.225717942761623,0.0016995675045965442,0.9966037535205096,R^2,each extra unit of data adds 86.84s (95% CI 71.42 to 102.26); fixed cost 24.6s; scaling exponent 0.86 (1 = linear),4,,,OLS linear regression

@@ -1,44 +1,45 @@
-packageJobJar: [/tmp/hadoop-unjar2377426645612800574/] [] /tmp/streamjob6536289033232579316.jar tmpDir=null
-2026-11-29 20:07:37,368 INFO client.RMProxy: Connecting to ResourceManager at resourcemanager/172.18.0.7:8032
-2026-11-29 20:07:37,525 INFO client.RMProxy: Connecting to ResourceManager at resourcemanager/172.18.0.7:8032
-2026-11-29 20:07:37,770 INFO mapreduce.JobResourceUploader: Disabling Erasure Coding for path: /tmp/hadoop-yarn/staging/root/.staging/job_1795982430307_0001
-2026-11-29 20:07:37,876 INFO sasl.SaslDataTransferClient: SASL encryption trust check: localHostTrusted = false, remoteHostTrusted = false
-2026-11-29 20:07:37,961 INFO sasl.SaslDataTransferClient: SASL encryption trust check: localHostTrusted = false, remoteHostTrusted = false
-2026-11-29 20:07:37,977 INFO sasl.SaslDataTransferClient: SASL encryption trust check: localHostTrusted = false, remoteHostTrusted = false
-2026-11-29 20:07:38,021 INFO mapred.FileInputFormat: Total input files to process : 16
-2026-11-29 20:07:38,043 INFO sasl.SaslDataTransferClient: SASL encryption trust check: localHostTrusted = false, remoteHostTrusted = false
-2026-11-29 20:07:38,060 INFO sasl.SaslDataTransferClient: SASL encryption trust check: localHostTrusted = false, remoteHostTrusted = false
-2026-11-29 20:07:38,068 INFO mapreduce.JobSubmitter: number of splits:16
-2026-11-29 20:07:38,187 INFO sasl.SaslDataTransferClient: SASL encryption trust check: localHostTrusted = false, remoteHostTrusted = false
-2026-11-29 20:07:38,200 INFO mapreduce.JobSubmitter: Submitting tokens for job: job_1795982430307_0001
-2026-11-29 20:07:38,200 INFO mapreduce.JobSubmitter: Executing with tokens: []
-2026-11-29 20:07:38,354 INFO conf.Configuration: resource-types.xml not found
-2026-11-29 20:07:38,354 INFO resource.ResourceUtils: Unable to find 'resource-types.xml'.
-2026-11-29 20:07:38,745 INFO impl.YarnClientImpl: Submitted application application_1795982430307_0001
-2026-11-29 20:07:38,796 INFO mapreduce.Job: The url to track the job: http://resourcemanager:8088/proxy/application_1795982430307_0001/
-2026-11-29 20:07:38,798 INFO mapreduce.Job: Running job: job_1795982430307_0001
-2026-11-29 20:07:44,894 INFO mapreduce.Job: Job job_1795982430307_0001 running in uber mode : false
-2026-11-29 20:07:44,897 INFO mapreduce.Job:  map 0% reduce 0%
-2026-11-29 20:07:49,995 INFO mapreduce.Job:  map 13% reduce 0%
-2026-11-29 20:07:53,021 INFO mapreduce.Job:  map 19% reduce 0%
-2026-11-29 20:07:54,033 INFO mapreduce.Job:  map 25% reduce 0%
-2026-11-29 20:07:57,070 INFO mapreduce.Job:  map 31% reduce 0%
-2026-11-29 20:07:58,075 INFO mapreduce.Job:  map 38% reduce 0%
-2026-11-29 20:08:01,096 INFO mapreduce.Job:  map 44% reduce 0%
-2026-11-29 20:08:03,122 INFO mapreduce.Job:  map 50% reduce 0%
-2026-11-29 20:08:05,154 INFO mapreduce.Job:  map 56% reduce 0%
-2026-11-29 20:08:08,181 INFO mapreduce.Job:  map 63% reduce 0%
-2026-11-29 20:08:12,217 INFO mapreduce.Job:  map 69% reduce 0%
-2026-11-29 20:08:15,239 INFO mapreduce.Job:  map 75% reduce 0%
-2026-11-29 20:08:18,266 INFO mapreduce.Job:  map 81% reduce 13%
-2026-11-29 20:08:22,290 INFO mapreduce.Job:  map 88% reduce 13%
-2026-11-29 20:08:24,312 INFO mapreduce.Job:  map 88% reduce 15%
-2026-11-29 20:08:26,324 INFO mapreduce.Job:  map 94% reduce 15%
-2026-11-29 20:08:30,361 INFO mapreduce.Job:  map 100% reduce 16%
-2026-11-29 20:08:31,370 INFO mapreduce.Job:  map 100% reduce 50%
-2026-11-29 20:08:33,385 INFO mapreduce.Job:  map 100% reduce 100%
-2026-11-29 20:08:33,409 INFO mapreduce.Job: Job job_1795982430307_0001 completed successfully
-2026-11-29 20:08:33,514 INFO mapreduce.Job: Counters: 55
+packageJobJar: [/tmp/hadoop-unjar6851471865239318029/] [] /tmp/streamjob7244054335840803936.jar tmpDir=null
+2026-11-29 23:48:32,242 INFO client.RMProxy: Connecting to ResourceManager at resourcemanager/172.18.0.8:8032
+2026-11-29 23:48:32,408 INFO client.RMProxy: Connecting to ResourceManager at resourcemanager/172.18.0.8:8032
+2026-11-29 23:48:32,684 INFO mapreduce.JobResourceUploader: Disabling Erasure Coding for path: /tmp/hadoop-yarn/staging/root/.staging/job_1795986169476_0001
+2026-11-29 23:48:32,761 INFO sasl.SaslDataTransferClient: SASL encryption trust check: localHostTrusted = false, remoteHostTrusted = false
+2026-11-29 23:48:32,838 INFO sasl.SaslDataTransferClient: SASL encryption trust check: localHostTrusted = false, remoteHostTrusted = false
+2026-11-29 23:48:32,856 INFO sasl.SaslDataTransferClient: SASL encryption trust check: localHostTrusted = false, remoteHostTrusted = false
+2026-11-29 23:48:32,901 INFO mapred.FileInputFormat: Total input files to process : 16
+2026-11-29 23:48:32,920 INFO sasl.SaslDataTransferClient: SASL encryption trust check: localHostTrusted = false, remoteHostTrusted = false
+2026-11-29 23:48:32,938 INFO sasl.SaslDataTransferClient: SASL encryption trust check: localHostTrusted = false, remoteHostTrusted = false
+2026-11-29 23:48:32,947 INFO mapreduce.JobSubmitter: number of splits:16
+2026-11-29 23:48:33,040 INFO sasl.SaslDataTransferClient: SASL encryption trust check: localHostTrusted = false, remoteHostTrusted = false
+2026-11-29 23:48:33,061 INFO mapreduce.JobSubmitter: Submitting tokens for job: job_1795986169476_0001
+2026-11-29 23:48:33,061 INFO mapreduce.JobSubmitter: Executing with tokens: []
+2026-11-29 23:48:33,195 INFO conf.Configuration: resource-types.xml not found
+2026-11-29 23:48:33,196 INFO resource.ResourceUtils: Unable to find 'resource-types.xml'.
+2026-11-29 23:48:33,640 INFO impl.YarnClientImpl: Submitted application application_1795986169476_0001
+2026-11-29 23:48:33,687 INFO mapreduce.Job: The url to track the job: http://resourcemanager:8088/proxy/application_1795986169476_0001/
+2026-11-29 23:48:33,689 INFO mapreduce.Job: Running job: job_1795986169476_0001
+2026-11-29 23:48:39,855 INFO mapreduce.Job: Job job_1795986169476_0001 running in uber mode : false
+2026-11-29 23:48:39,857 INFO mapreduce.Job:  map 0% reduce 0%
+2026-11-29 23:48:43,922 INFO mapreduce.Job:  map 6% reduce 0%
+2026-11-29 23:48:44,948 INFO mapreduce.Job:  map 13% reduce 0%
+2026-11-29 23:48:47,973 INFO mapreduce.Job:  map 19% reduce 0%
+2026-11-29 23:48:48,981 INFO mapreduce.Job:  map 25% reduce 0%
+2026-11-29 23:48:51,003 INFO mapreduce.Job:  map 31% reduce 0%
+2026-11-29 23:48:53,014 INFO mapreduce.Job:  map 38% reduce 0%
+2026-11-29 23:48:56,052 INFO mapreduce.Job:  map 44% reduce 0%
+2026-11-29 23:48:57,058 INFO mapreduce.Job:  map 50% reduce 0%
+2026-11-29 23:48:59,077 INFO mapreduce.Job:  map 56% reduce 0%
+2026-11-29 23:49:03,100 INFO mapreduce.Job:  map 63% reduce 0%
+2026-11-29 23:49:06,121 INFO mapreduce.Job:  map 69% reduce 0%
+2026-11-29 23:49:10,154 INFO mapreduce.Job:  map 75% reduce 0%
+2026-11-29 23:49:13,177 INFO mapreduce.Job:  map 81% reduce 13%
+2026-11-29 23:49:16,302 INFO mapreduce.Job:  map 88% reduce 13%
+2026-11-29 23:49:19,317 INFO mapreduce.Job:  map 88% reduce 15%
+2026-11-29 23:49:20,321 INFO mapreduce.Job:  map 94% reduce 15%
+2026-11-29 23:49:24,344 INFO mapreduce.Job:  map 100% reduce 15%
+2026-11-29 23:49:25,351 INFO mapreduce.Job:  map 100% reduce 50%
+2026-11-29 23:49:27,364 INFO mapreduce.Job:  map 100% reduce 100%
+2026-11-29 23:49:28,392 INFO mapreduce.Job: Job job_1795986169476_0001 completed successfully
+2026-11-29 23:49:28,493 INFO mapreduce.Job: Counters: 55
 	File System Counters
 		FILE: Number of bytes read=2452220
 		FILE: Number of bytes written=9071828
@@ -56,14 +57,14 @@ packageJobJar: [/tmp/hadoop-unjar2377426645612800574/] [] /tmp/streamjob65362890
 		Launched map tasks=16
 		Launched reduce tasks=2
 		Rack-local map tasks=16
-		Total time spent by all maps in occupied slots (ms)=24831
-		Total time spent by all reduces in occupied slots (ms)=28072
-		Total time spent by all map tasks (ms)=24831
-		Total time spent by all reduce tasks (ms)=28072
-		Total vcore-milliseconds taken by all map tasks=24831
-		Total vcore-milliseconds taken by all reduce tasks=28072
-		Total megabyte-milliseconds taken by all map tasks=25426944
-		Total megabyte-milliseconds taken by all reduce tasks=28745728
+		Total time spent by all maps in occupied slots (ms)=24209
+		Total time spent by all reduces in occupied slots (ms)=26749
+		Total time spent by all map tasks (ms)=24209
+		Total time spent by all reduce tasks (ms)=26749
+		Total vcore-milliseconds taken by all map tasks=24209
+		Total vcore-milliseconds taken by all reduce tasks=26749
+		Total megabyte-milliseconds taken by all map tasks=24790016
+		Total megabyte-milliseconds taken by all reduce tasks=27390976
 	Map-Reduce Framework
 		Map input records=157899
 		Map output records=1592783
@@ -80,15 +81,15 @@ packageJobJar: [/tmp/hadoop-unjar2377426645612800574/] [] /tmp/streamjob65362890
 		Shuffled Maps =32
 		Failed Shuffles=0
 		Merged Map outputs=32
-		GC time elapsed (ms)=872
-		CPU time spent (ms)=18390
-		Physical memory (bytes) snapshot=5596618752
-		Virtual memory (bytes) snapshot=47907913728
-		Total committed heap usage (bytes)=5754585088
-		Peak Map Physical memory (bytes)=324530176
-		Peak Map Virtual memory (bytes)=2665762816
-		Peak Reduce Physical memory (bytes)=233467904
-		Peak Reduce Virtual memory (bytes)=2669289472
+		GC time elapsed (ms)=923
+		CPU time spent (ms)=18150
+		Physical memory (bytes) snapshot=5599617024
+		Virtual memory (bytes) snapshot=47915532288
+		Total committed heap usage (bytes)=5751439360
+		Peak Map Physical memory (bytes)=324481024
+		Peak Map Virtual memory (bytes)=2663997440
+		Peak Reduce Physical memory (bytes)=236863488
+		Peak Reduce Virtual memory (bytes)=2667565056
 	Shuffle Errors
 		BAD_ID=0
 		CONNECTION=0
@@ -100,4 +101,4 @@ packageJobJar: [/tmp/hadoop-unjar2377426645612800574/] [] /tmp/streamjob65362890
 		Bytes Read=9241303
 	File Output Format Counters 
 		Bytes Written=1142
-2026-11-29 20:08:33,514 INFO streaming.StreamJob: Output directory: /instacart/output/sample/apriori/minsup_0.01/items
+2026-11-29 23:49:28,493 INFO streaming.StreamJob: Output directory: /instacart/output/sample/apriori/minsup_0.01/items
