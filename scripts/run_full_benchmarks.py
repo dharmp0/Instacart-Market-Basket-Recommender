@@ -1,9 +1,9 @@
 # AI-assisted: drafted with Claude, reviewed and modified by Dharm Patel.
-"""Scaling benchmark on the full data and its HDFS scaled copies (Phase 11, extends section 10).
+"""Scaling benchmark on the full data and its HDFS scaled copies (extends notebook section 10).
 
 Section 10 times the M3 pipeline (clean orders -> baskets -> FP-Growth) on the 5% sample,
 where fixed Spark overhead hides any parallel speedup. This script times the same pipeline
-on 32M to 162M order lines: the full Kaggle data (x1) and the Phase 2 copies on HDFS
+on 32M to 162M order lines: the full Kaggle data (x1) and the scaled copies on HDFS
 (x3, x5, built by scripts/make_scaled.py), then at several core counts on x1.
 
 Run inside the jupyter container with the cluster up (not while a notebook kernel uses Spark,

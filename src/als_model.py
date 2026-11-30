@@ -30,7 +30,7 @@ def _path(kind, name):
 def build_user_item(spark):
     """Build user_item (user_id, product_id, purchase_count) from the prior orders.
 
-    Fallback for when M3's Phase 4 output is not on disk yet; same schema as the contract.
+    Fallback for when section 4's user_item output is not on disk yet; same schema as the contract.
     """
     from src.schemas import load_table
     orders = load_table(spark, "orders").filter(F.col("eval_set") == "prior").select("order_id", "user_id")

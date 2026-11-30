@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- AI-assisted: drafted with Claude, reviewed and modified by Dharm Patel. -->
 <!-- Replication is chosen by the writing client. Without this file the hadoop CLI in the
      jupyter image would use the default of 3, which the 2-datanode cluster cannot satisfy. -->
 <configuration>

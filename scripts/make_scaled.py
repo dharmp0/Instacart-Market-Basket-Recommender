@@ -1,5 +1,5 @@
 # AI-assisted: drafted with Claude, reviewed and modified by Dharm Patel.
-"""Build the 3x and 5x scaled copies and verify them (Phase 2, used by Phase 10).
+"""Build the 3x and 5x scaled copies and verify them (section 2, used by section 10).
 
 Run inside the jupyter container (needs Spark):
     docker exec jupyter python scripts/make_scaled.py --mode full --factors 3 5
