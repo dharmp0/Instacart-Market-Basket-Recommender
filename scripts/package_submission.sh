@@ -13,7 +13,7 @@ PYTHON=$(command -v python3 || command -v python)
 import zipfile
 from pathlib import Path
 
-OUTPUT = Path("CP422-Project-Code-GroupID.zip")
+OUTPUT = Path("CP422-Project-Code-4.zip")
 TOP = "CP422-Instacart-Recommender"
 INCLUDE = [
     "README.md", "requirements.txt", "docker-compose.yml", "hadoop.env",

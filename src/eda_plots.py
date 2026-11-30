@@ -1,5 +1,5 @@
 # AI-assisted: drafted with Claude, reviewed and modified by Dharm Patel.
-"""Figures for the Phase 3 EDA (M1): one function per exploration query or test.
+"""Figures for the section 3 EDA (M1): one function per exploration query or test.
 
 Each function takes the small pandas result the notebook already computed, draws one
 figure, saves it to results/figures/eda/<mode>/<name>.png for the report and returns it

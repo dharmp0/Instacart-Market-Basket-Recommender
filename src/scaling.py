@@ -1,5 +1,5 @@
 # AI-assisted: drafted with Claude, reviewed and modified by Dharm Patel.
-"""Enlarged copies of the data set for the scalability benchmarks (Phase 10).
+"""Enlarged copies of the data set for the scalability benchmarks (section 10).
 
 A k-times copy repeats orders and order_products__prior k times. Copy c shifts every
 order_id by c * ORDER_ID_OFFSET and every user_id by c * USER_ID_OFFSET, so each copy
